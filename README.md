@@ -117,6 +117,9 @@ Buttons stay hidden until VOTES_DB is set. Visitors vote ▲ or ▼ per link, ca
 
 - `build.py` downloads the sheet as a zipped web page (the only export that keeps every hyperlink, including several per cell), extracts every link (including multi-link cells) with its section and subheader, captures the Tips & Tricks sidebars and the Buy Me a Coffee link, and cleans the data (🔥 marks become "staff picks", duplicates removed), and injects it into `shell.html` to produce `index.html`.
 - `shell.html` is the site's design template — edit this to change the look.
+- **Shelves** (the second level of grouping in Graphic & General Design, Architecture & 3D and Extras) are a list near the top of the script in `shell.html` (`var SHELVES`). A section that is new or renamed in the sheet shows up on an "Other" shelf until it is added there.
+- The "AI, Software & Plugins" sheet tab becomes one **Tools & AI** collection; the 3D printing block of the Architecture tab is split into Inspiration / Tutorials / Assets at its "3D PRINT TUTORIALS" and "3D PRINT MODELS" header rows, found automatically on every build.
+- The Buy Me a Coffee supporter count comes from the "Coffee counter" line in the sheet's MENU tab (Buy Me a Coffee blocks automated reading).
 - `.github/workflows/update.yml` is the schedule + deployment robot.
 
 ## If you add or rename a tab in the spreadsheet

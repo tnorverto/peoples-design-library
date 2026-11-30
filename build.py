@@ -572,9 +572,34 @@ def previous_urls():
         return None
 
 
+def header_rows(html, names):
+    """Sheet row number of each plain-text header in `names` (a cell whose whole text is the name).
+    Used for the 3D printing block, whose sub-headers are not coloured, so they can't be found
+    like normal section headers — and must not be hard-coded, because rows move as the sheet grows."""
+    found = {}
+    if not html:
+        return found
+    for tr in BeautifulSoup(html, "lxml").find_all("tr"):
+        th = tr.find("th")
+        r = th.get_text(strip=True) if th else ""
+        if not r.isdigit():
+            continue
+        for td in tr.find_all("td"):
+            t = WS.sub(" ", td.get_text(" ", strip=True)).strip().upper()
+            if t in names and t not in found:
+                found[t] = int(r)
+    return found
+
+
 def build(src):
     prev = previous_urls()
     htmls = load_htmls(src)
+    # where the 3D printing block switches from Inspiration to Tutorials to Models (see print_bucket)
+    p_rows = header_rows(htmls.get("ARCHITECTURE   3D"), {"3D PRINT TUTORIALS", "3D PRINT MODELS"})
+    tut_row = p_rows.get("3D PRINT TUTORIALS", 962)
+    mod_row = p_rows.get("3D PRINT MODELS", 982)
+    print(f"  3D printing block: Tutorials from row {tut_row}, Models from row {mod_row}"
+          + ("" if len(p_rows) == 2 else "  (! header not found — using old fallback rows)"))
     sections, sec_lookup, items, all_tips, seen = [], {}, [], [], {}
     item_rows = []
 
@@ -787,10 +812,10 @@ def build(src):
             k = print_kw(sub)
             if k:
                 return k
-        if row is not None:                     # sheet row ranges (headers at 856 / 962 / 982)
-            if row <= 961:
+        if row is not None:                     # sheet row ranges, from the header rows found above
+            if row < tut_row:
                 return "3D Print Inspiration"
-            if row <= 981:
+            if row < mod_row:
                 return "3D Print Tutorials"
             return "3D Print Assets"
         return print_kw(sub) or "3D Print Assets"
@@ -801,6 +826,8 @@ def build(src):
         for idx, i in enumerate(items):
             if i[1] in p_old:
                 i[1] = p_secs[print_bucket(item_rows[idx], i[2])]
+                if (i[2] or "").strip().upper() in ("3D PRINT TUTORIALS", "3D PRINT MODELS"):
+                    i[2] = ""                   # the block header itself is not a sub-category
         for t in tip_rows:
             if t["s"] in p_old:
                 t["s"] = p_secs[print_bucket(t.get("row"), (t.get("sub") or "") + " " + t["t"], prefer_sub=True)]
@@ -870,41 +897,29 @@ def build(src):
         ("Video, Animation & Sound", "VA", "#7A4E8C"),
         ("Architecture & 3D", "AR", "#B07A2A"),
         ("3D Printing", "PR", "#A5527E"),
-        ("A.I.", "AI", "#3D6B35"),
-        ("Software", "SW", "#2E6E5A"),
-        ("Plugins", "PL", "#8A6D1D"),
+        ("Tools & AI", "TA", "#2E9E5B"),   # the "AI, Software & Plugins" sheet tab, as one collection
         ("Tutorials", "TU", "#34518F"),
         ("Extras", "EX", "#A8502F"),
         ("Music", "MU", "#8C3E64"),
     ]
-    OLD_TO_NEW = {0: 0, 1: 1, 2: 2, 4: 7, 5: 8}   # AI sheet (3) routes by section
+    OLD_TO_NEW = {0: 0, 1: 1, 2: 2, 3: 4, 4: 5, 5: 6}
     PRINT_SECTIONS = {"3D Print Inspiration", "3D Print Tutorials", "3D Print Assets"}
 
-    def route_ai(name):
-        u = name.upper()
-        if "PLUGIN" in u or "SCRIPT" in u or "ADD-ON" in u:
-            return 6
-        if "A.I" in u or "AI " in u or u.startswith("AI") or "CLAUDE" in u or "GPT" in u or "PROMPT" in u:
-            return 4
-        return 5
-
-    # music sections get their own top-level "Music" collection (index 9)
+    # music sections get their own top-level "Music" collection (index 7)
     MUSIC_SECTIONS = ["MUSIC", "SPOTIFY PLAYLISTS", "YOUTUBE MUSIC CHANNELS", "FREE MUSIC WEBSITES / APPS"]
 
     for s in sections:
         if s["n"] in PRINT_SECTIONS:
             s["c"] = 3
         elif s["n"].upper() in MUSIC_SECTIONS:
-            s["c"] = 9
-        elif s["c"] == 3:
-            s["c"] = route_ai(s["n"])
+            s["c"] = 7
         else:
             s["c"] = OLD_TO_NEW[s["c"]]
 
     # reorder the music sections so the drawer lists them in the intended order
     music_rank = {n: k for k, n in enumerate(MUSIC_SECTIONS)}
-    new_order = [si for si, s in enumerate(sections) if s["c"] != 9]
-    new_order += sorted([si for si, s in enumerate(sections) if s["c"] == 9],
+    new_order = [si for si, s in enumerate(sections) if s["c"] != 7]
+    new_order += sorted([si for si, s in enumerate(sections) if s["c"] == 7],
                         key=lambda si: music_rank.get(sections[si]["n"].upper(), 99))
     remap3 = {old: new for new, old in enumerate(new_order)}
     sections = [sections[old] for old in new_order]
