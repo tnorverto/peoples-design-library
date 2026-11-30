@@ -169,8 +169,9 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 .frow::before{content:"";position:absolute;left:0;right:0;top:var(--th);height:600px;background:var(--rc);border-top:2px solid var(--line);box-shadow:0 -3px 6px rgba(31,26,23,.12)}
 .frow .ftab::before{background:var(--rc)}
 .frow .ftab{margin-bottom:0;padding-bottom:7px}
-.frow .ftab[aria-pressed=true]{transform:translateY(-3px)}
-.frow .ftab[aria-pressed=true]::before{background:var(--paper);bottom:0;border-bottom:2px solid var(--line);border-radius:9px 9px 3px 3px;transform:none;box-shadow:0 3px 0 var(--shc)}
+/* selected tab = the pulled folder: same paper as the list, running down through its band into the links (no line between) */
+.frow .ftab[aria-pressed=true]{z-index:5}
+.frow .ftab[aria-pressed=true]::before{background:var(--paper);bottom:calc(-12px - var(--bw));border-bottom:0;transform:none}
 .ftab{position:relative;z-index:1;flex:none;border:0;background:none;padding:9px 22px 7px;margin-right:-8px;font:700 12.5px/1 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);white-space:nowrap;transition:transform .12s}
 .ftab::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--t);border:2px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;transform:perspective(30px) rotateX(6deg);transform-origin:bottom}
 .ftab small{font:500 11px var(--sans);opacity:.65;margin-left:5px;letter-spacing:0}
@@ -385,8 +386,9 @@ html.dark :is(.tip,.open,.pill,.chip[aria-pressed=true],mark,.row:hover,.row:hov
   .seg button[aria-pressed=true],.vt button:hover,.cm:hover,.menubar a:hover,.stats span){color:var(--dk)}
 html.dark .row:hover .nt{color:#5A4E45}
 /* active folder tab stays a light paper tab with dark text, like in light mode */
-html.dark .ftab[aria-pressed=true]{color:var(--dk) !important}
-html.dark .ftab[aria-pressed=true]::before,html.dark .frow .ftab[aria-pressed=true]::before{background:#FBF3E4;filter:none}
+/* selected tab = the list's own (night) paper, so it reads as one piece with the links */
+html.dark .ftab[aria-pressed=true]{color:var(--ink) !important}
+html.dark .ftab[aria-pressed=true]::before,html.dark .frow .ftab[aria-pressed=true]::before{background:var(--paper);filter:none}
 html.dark .tab[data-c="-1"][aria-selected=true]{color:var(--dk)}
 html.dark .index .src a,html.dark .board .note a{color:var(--dk)}
 html.dark .vbar button.on{color:#FBF3E4}
@@ -866,9 +868,14 @@ function markTabRows(root){
     tabs.forEach(function(b){ if (top === null || b.offsetTop > top + 4){ rows.push([]); top = b.offsetTop; } rows[rows.length-1].push(b); });
     if (rows.length < 2) return;   // fits on one line: keep the simple look
     box.innerHTML = ''; box.classList.add('stack');
-    rows.forEach(function(r, n){
-      var fr = document.createElement('div'); fr.className = 'frow'; fr.style.setProperty('--rc', FT[(n+1) % FT.length]);
-      r.forEach(function(b){ fr.appendChild(b); }); box.appendChild(fr);
+    // each folder keeps its colour; the folder holding the selected tab is pulled to the front (last row)
+    // so the selected tab can open straight into the links below
+    var rowsC = rows.map(function(r, n){ return {tabs: r, col: FT[(n+1) % FT.length]}; });
+    var ai = rowsC.findIndex(function(o){ return o.tabs.some(function(b){ return b.getAttribute('aria-pressed') === 'true'; }); });
+    if (ai >= 0 && ai < rowsC.length - 1) rowsC.push(rowsC.splice(ai, 1)[0]);
+    rowsC.forEach(function(o){
+      var fr = document.createElement('div'); fr.className = 'frow'; fr.style.setProperty('--rc', o.col);
+      o.tabs.forEach(function(b){ fr.appendChild(b); }); box.appendChild(fr);
       fr.style.setProperty('--th', (fr.offsetHeight - 12) + 'px');   // sheet starts at the tabs' base
     });
   });
