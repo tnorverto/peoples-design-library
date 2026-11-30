@@ -12,7 +12,7 @@ Usage:  python build.py             (downloads from SHEET_ID)
 """
 import io, json, os, re, sys, zipfile, urllib.request
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote
 from bs4 import BeautifulSoup
 
 SHEET_ID = "13GStMRQfbn5glWVkUPqFtW1oovyKhMDdRKD3m5cstBg"
@@ -167,6 +167,31 @@ def domain(u):
         return d[4:] if d.startswith("www.") else d
     except Exception:
         return ""
+
+
+def link_title(u):
+    """Readable name for a link the sheet left bare: the video title for YouTube,
+    owner/repo for GitHub, the thread title for Reddit, @handle / post / reel for Instagram."""
+    p = urlparse(u)
+    d, parts = domain(u), [x for x in p.path.split("/") if x]
+    try:
+        if d in ("youtube.com", "m.youtube.com", "youtu.be"):
+            q = "https://www.youtube.com/oembed?format=json&url=" + quote(u, safe="")
+            with urllib.request.urlopen(q, timeout=10) as r:
+                return clean_name(json.load(r).get("title", ""))[0]
+    except Exception:
+        pass
+    if d == "github.com" and len(parts) >= 2:
+        return f"{parts[0]}/{parts[1]}"
+    if d == "reddit.com" and "comments" in parts and len(parts) > parts.index("comments") + 2:
+        t = parts[parts.index("comments") + 2].replace("_", " ")
+        return t[:1].upper() + t[1:]
+    if d == "instagram.com" and parts:
+        kind = {"p": "Instagram post", "reel": "Instagram reel", "reels": "Instagram reel", "tv": "Instagram video"}
+        if parts[0] in kind:
+            return kind[parts[0]]
+        return "@" + parts[0]
+    return ""
 
 
 def good_href(h):
@@ -711,6 +736,9 @@ def build(src):
         tidied_rows.append(rw)
     items = tidied
     item_rows = tidied_rows
+    for i in items:                      # bare links ("instagram.com", "1"): give them a readable name
+        if i[3] == i[5] or re.fullmatch(r"\d{1,3}", i[3]):
+            i[3] = link_title(i[4]) or i[3]
 
     # drop sections that ended up empty and remap indices
     used = {i[1] for i in items}
