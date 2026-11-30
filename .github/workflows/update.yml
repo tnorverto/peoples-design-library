@@ -35,6 +35,7 @@ jobs:
       - name: Build site from spreadsheet
         env:
           PREV_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          BMC_TOKEN: ${{ secrets.BMC_TOKEN }}   # optional: live Buy Me a Coffee supporter count
         run: python build.py
 
       - name: Upload site

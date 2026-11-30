@@ -10,7 +10,7 @@ Usage:  python build.py             (downloads from SHEET_ID)
         python build.py export.zip  (uses a local zip instead)
         python build.py folder/     (uses an already-unzipped folder)
 """
-import io, json, re, sys, zipfile, urllib.request
+import io, json, os, re, sys, zipfile, urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
@@ -544,6 +544,37 @@ def parse_support(html):
             "count": int(m.group(1)) if m else None}
 
 
+def bmc_supporters():
+    """Live supporter count from Buy Me a Coffee.
+    1) the official API, when a BMC_TOKEN secret is set (buymeacoffee.com -> Settings -> API -> create token);
+    2) otherwise the public page (Buy Me a Coffee often blocks automated readers, so this may fail).
+    Returns an int, or None to keep the spreadsheet's 'Coffee counter'."""
+    token = os.environ.get("BMC_TOKEN", "").strip()
+    if token:
+        try:
+            req = urllib.request.Request("https://developers.buymeacoffee.com/api/v1/supporters?page=1",
+                                         headers={"Authorization": "Bearer " + token, "User-Agent": "pdl-build"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                total = json.loads(r.read().decode("utf-8")).get("total")
+            if isinstance(total, int):
+                print(f"  Buy Me a Coffee: {total} supporters (API)")
+                return total
+        except Exception as e:
+            print(f"  (Buy Me a Coffee API not reachable: {e})")
+    try:
+        req = urllib.request.Request("https://buymeacoffee.com/freedesigntools",
+                                     headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            m = re.search(r"([0-9][0-9,.]*)\s+supporters?", r.read().decode("utf-8", "replace"), re.I)
+        if m:
+            n = int(re.sub(r"[^0-9]", "", m.group(1)))
+            print(f"  Buy Me a Coffee: {n} supporters (public page)")
+            return n
+    except Exception as e:
+        print(f"  (Buy Me a Coffee page not readable: {e}) — using the sheet's Coffee counter")
+    return None
+
+
 # ---------------------------------------------------------------- build
 def previous_urls():
     """URLs from the previous build: local index.html, or the live site (PREV_URL env)."""
@@ -694,6 +725,9 @@ def build(src):
     sec_lookup = {k: remap[v] for k, v in sec_lookup.items() if v in remap}
 
     support = parse_support(htmls["MENU"]) if "MENU" in htmls else {"url": "https://buymeacoffee.com/freedesigntools", "count": None}
+    live = bmc_supporters()
+    if live is not None:
+        support["count"] = live
 
     # attach each tip to a section or subcategory: fuzzy title match, else Inspiration
     def norm(s):

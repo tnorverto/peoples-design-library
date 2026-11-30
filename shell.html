@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           mask:radial-gradient(circle 7px at 0 50%,transparent 6.5px,#000 7px) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,transparent 6.5px,#000 7px) right/51% 100% no-repeat}
 .ticket i{display:block;font:800 11px var(--head);letter-spacing:.14em;font-style:normal}
 .ticket b{font:400 24px/1 var(--script)}
-.burst{position:absolute;left:calc(7% + 200px);top:34px;width:140px;height:140px;transform:rotate(-10deg)}
+.burst{position:absolute;left:calc(7% + 128px);top:92px;width:136px;height:136px;transform:rotate(-10deg);z-index:2}   /* stacked over the ticket corner, like the tag by the cup */
 .burst span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#FBF3E4;font:400 24px/1 var(--script)}
 .burst span small{display:block;font:800 11px var(--head);letter-spacing:.1em;margin-top:4px;font-family:var(--head)}
 
@@ -83,8 +83,8 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 @keyframes bob{0%,100%{transform:rotate(-7deg)}40%{transform:rotate(-2deg) translateY(-5px)}70%{transform:rotate(-9deg) translateY(1px)}}
 .cupart:hover .cup-tag{animation:bob .7s ease-in-out}
 @media (prefers-reduced-motion:reduce){ .cupart:hover .pour .liq,.cupart:hover .cup-tag{animation:none} }
-@media (max-width:1300px){ .burst{left:calc(4% + 150px);top:110px;width:112px;height:112px} .cupart{right:3%} }
-@media (max-width:1100px){ .burst{left:calc(3% + 120px);top:118px;width:100px;height:100px} .cupart{right:2%;--cupTop:46%} .cupart img,.cupart .pour{height:86%;position:absolute;top:auto;left:auto;bottom:0;right:0} .cupart{width:154px} }
+@media (max-width:1300px){ .burst{left:calc(4% + 116px);top:100px;width:116px;height:116px} .cupart{right:3%} }
+@media (max-width:1100px){ .burst{left:calc(3% + 104px);top:108px;width:104px;height:104px} .cupart{right:2%;--cupTop:46%} .cupart img,.cupart .pour{height:86%;position:absolute;top:auto;left:auto;bottom:0;right:0} .cupart{width:154px} }
 .cup-tag{position:absolute;right:calc(100% - 26px);top:70%;z-index:2;transform:rotate(-7deg);white-space:nowrap;background:var(--mustard);border:2.5px solid #1F1A17;border-radius:999px;padding:5px 14px 6px;box-shadow:0 4px 0 #1F1A17;text-align:center}
 .cup-tag b{display:block;font:400 20px/1 var(--script)}
 .cup-tag small{display:block;font:800 10px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
@@ -484,7 +484,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
   <div class="burst" id="burst"></div>
   <div class="hero-art"><a class="cupart" id="cupArt" href="#" target="_blank" rel="noopener" aria-label="Buy me a coffee">
     <span class="cup-tag"><b>Buy me a coffee</b><small id="cupN"></small></span>
-    <img src="assets/coffee-hand.png" alt="" width="512" height="768" decoding="async"><svg class="pour" viewBox="0 0 512 768" aria-hidden="true"><defs><clipPath id="pourClip"><rect x="0" y="-420" width="512" height="732"/></clipPath></defs><g clip-path="url(#pourClip)"><path class="liq" id="pourPath"/></g></svg></a></div>
+    <img src="assets/coffee-hand.png?v=4" alt="" width="512" height="768" decoding="async"><svg class="pour" viewBox="0 0 512 768" aria-hidden="true"><defs><clipPath id="pourClip"><rect x="0" y="-420" width="512" height="732"/></clipPath></defs><g clip-path="url(#pourClip)"><path class="liq" id="pourPath"/></g></svg></a></div>
 </header>
 
 <section class="brand">
