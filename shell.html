@@ -349,6 +349,8 @@ footer small{opacity:.7}
 .frow.a-lift{animation:lift .42s cubic-bezier(.25,1.2,.4,1)}
 /* tab sets that fit on one line have no folder band to lift: the tab rises from its base instead */
 @keyframes grow{0%{transform:scaleY(.45)}60%{transform:scaleY(1.12)}100%{transform:none}}
+.ftab.fmore{color:#FBF3E4!important} .ftab.fmore::before,.frow .ftab.fmore::before{background:var(--tomato);border-width:2.5px;filter:none!important}   /* the More folder stands out */
+.ftab.fmore[aria-expanded=true]::before{background:var(--ink)} html.dark .ftab.fmore[aria-expanded=true]::before{background:#0B0908}
 .fmenu{background:var(--paper);border-bottom:var(--bw) solid var(--line);padding:10px 16px 12px;columns:3 200px;column-gap:18px}   /* the "More" folder's list */
 .fmenu .ftab.fitem{display:flex;width:100%;margin:0;padding:5px 8px;border-radius:7px;white-space:normal;text-align:left;break-inside:avoid;line-height:1.25}
 .fmenu .ftab.fitem::before{display:none}
