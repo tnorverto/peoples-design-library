@@ -313,6 +313,12 @@ footer small{opacity:.7}
 }
 
 /* ---------- ported features ---------- */
+.die{flex:none;overflow:visible;transform:rotate(-8deg)}
+.die rect{fill:var(--mustard);stroke:var(--line);stroke-width:2}
+.die circle{fill:var(--dk)}
+#surprise:hover .die{transform:rotate(8deg) scale(1.08);transition:transform .15s}
+.die.roll{animation:dieroll .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dieroll{0%{transform:rotate(-8deg) scale(1)}40%{transform:rotate(200deg) scale(1.25)}100%{transform:rotate(352deg) scale(1)}}
 @media (max-width:1100px){ .tools{flex-wrap:wrap} .tools .search{flex-basis:100%} }
 .menubar .auth{display:flex;align-items:center;gap:6px;font:700 12.5px var(--head);margin-right:6px}
 .menubar .auth .who{display:flex;align-items:center;gap:6px;opacity:.85}
@@ -442,7 +448,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
       <button class="chip" id="news" aria-pressed="false">✦ <span class="l">New</span></button>
       <button class="chip" id="loved" aria-pressed="false">▲ <span class="l">Most loved</span></button>
       <button class="chip" id="mine" aria-pressed="false" hidden>❤ <span class="l">Mine</span><span class="badge" id="mineN"></span></button>
-      <button class="chip" id="surprise" title="Open a random link from what you're looking at">🎲 <span class="l">Surprise me</span></button>
+      <button class="chip" id="surprise" title="Open a random link from what you're looking at"><svg class="die" id="die" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.5"/><g id="pips"><circle cx="7.6" cy="7.6" r="1.9"/><circle cx="16.4" cy="7.6" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.6" cy="16.4" r="1.9"/><circle cx="16.4" cy="16.4" r="1.9"/></g></svg> <span class="l">Surprise me</span></button>
       <div class="fwrap"><button class="chip" id="fBtn" aria-expanded="false" aria-pressed="false">⚙ <span class="l">Filters</span><span class="badge" id="fN"></span></button>
         <div class="fpanel card-ui" id="fPanel" hidden>
           <div class="fh">Show only</div><div class="fchips" id="fPlat"></div>
@@ -1277,11 +1283,18 @@ $('rSeek').addEventListener('pointercancel', function(){ scrub = false; });
 // ---- ❤ Mine and 🎲 Surprise me ----
 if (FIREBASE) $('mine').hidden = false;
 $('mine').onclick = function(){ if (!user){ signIn(); return; } st.mine = !st.mine; syncChips(); render(); };
+// the die tumbles and lands on a random face
+var PIPS = {1:[[12,12]], 2:[[7.6,7.6],[16.4,16.4]], 3:[[7.6,7.6],[12,12],[16.4,16.4]], 4:[[7.6,7.6],[16.4,7.6],[7.6,16.4],[16.4,16.4]],
+            5:[[7.6,7.6],[16.4,7.6],[12,12],[7.6,16.4],[16.4,16.4]], 6:[[7.6,7],[16.4,7],[7.6,12],[16.4,12],[7.6,17],[16.4,17]]};
+function rollDie(){ var d = $('die'); d.classList.remove('roll'); void d.getBoundingClientRect(); d.classList.add('roll');
+  setTimeout(function(){ $('pips').innerHTML = PIPS[1 + (Math.random() * 6 | 0)].map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.9"/>'; }).join(''); }, 180); }
+$('surprise').addEventListener('click', rollDie);
 $('surprise').onclick = function(){
   var words = st.q.toLowerCase().split(/\s+/).filter(Boolean), cand = [];
   I.forEach(function(it, i){ if (!words.length && st.c >= 0 && it[0] !== st.c) return; if (match(it, words, i)) cand.push(i); });
   if (!cand.length) cand = I.map(function(it, i){ return i; });
-  openDrawer(cand[Math.random() * cand.length | 0]);
+  var pickI = cand[Math.random() * cand.length | 0];
+  setTimeout(function(){ openDrawer(pickI); }, 420);   // let the die land first
 };
 
 // ---- shareable links: the view lives in the URL hash (old #c=AR&s=… links still work) ----
