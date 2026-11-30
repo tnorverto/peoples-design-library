@@ -65,19 +65,23 @@ h1{margin:0;font:800 clamp(40px,6.4vw,92px)/.86 var(--head);letter-spacing:-.045
 h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:inline-block;transform:rotate(-6deg) translateY(-.15em);margin:0 .08em}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .stats span{font:700 12.5px var(--head);border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--c)}
-/* Buy me a coffee: a big diner mug sticker with drifting steam */
-.coffee{display:inline-flex;align-items:center;gap:10px;margin-left:6px;text-decoration:none;color:var(--dk);border:var(--bw) solid var(--line);border-radius:999px;padding:3px 18px 3px 6px;background:var(--mustard);box-shadow:0 4px 0 var(--shc);transition:transform .12s,box-shadow .12s}
-.coffee:hover{transform:translateY(-2px) rotate(-1deg);box-shadow:0 6px 0 var(--shc)}
-.coffee:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shc)}
-.coffee svg{flex:none;width:66px;height:66px;margin:-22px -2px -10px -4px;overflow:visible;transform:rotate(-6deg)}
-.stats .coffee .tx{display:flex;flex-direction:column;line-height:1.05;border:0;padding:0;background:none;border-radius:0}   /* not a stats pill */
-.coffee .tx b{font:400 20px/1 var(--script)}
-.coffee .tx small{font:800 11px var(--head);letter-spacing:.05em;text-transform:uppercase;opacity:.8;margin-top:2px}
-.coffee .steam{fill:none;stroke:var(--line);stroke-width:2.2;stroke-linecap:round;opacity:.75}
-@keyframes steam{0%{transform:translateY(3px);opacity:0}40%{opacity:.8}100%{transform:translateY(-5px);opacity:0}}
-.coffee .steam{animation:steam 2.4s ease-in-out infinite}
-.coffee .steam.s2{animation-delay:1.2s}
-@media (prefers-reduced-motion:reduce){ .coffee .steam{animation:none} }
+.coffee{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font:700 12.5px var(--head);text-decoration:none;color:var(--dk);border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--mustard)}
+.coffee:hover{transform:translateY(-1px)}
+/* hero drawing: coffee pours in from the top edge into a cup held up by a hand rising out of the wave.
+   The layer reaches down over the scallops and is cut by the same wave shape, so the arm vanishes exactly along it. */
+.hero-art{position:absolute;left:0;right:0;top:0;bottom:-15px;pointer-events:none;z-index:1;
+  -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x;
+          mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x}
+.cupart{position:absolute;right:calc(8% + 175px);top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
+.cupart img{height:100%;width:auto;display:block;transform-origin:50% 60%;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.cupart:hover img{transform:rotate(-3deg) translateY(-3px)}
+@media (max-width:1300px){ .burst{right:2%;width:124px;height:124px} .cupart{right:calc(2% + 112px)} }
+@media (max-width:1100px){ .cupart{right:calc(2% + 96px)} .cupart img{height:86%;margin-top:auto;position:absolute;bottom:0;right:0} .cupart{width:154px} }
+.cup-tag{position:absolute;left:calc(100% - 22px);top:70%;z-index:2;transform:rotate(-7deg);white-space:nowrap;background:var(--mustard);border:2.5px solid #1F1A17;border-radius:999px;padding:5px 14px 6px;box-shadow:0 4px 0 #1F1A17;text-align:center}
+.cup-tag b{display:block;font:400 20px/1 var(--script)}
+.cup-tag small{display:block;font:800 10px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.cupart:hover .cup-tag{transform:rotate(-4deg) translateY(-2px)}
+@media (prefers-reduced-motion:reduce){ .cupart img{transition:none} }
 
 /* ---------- radio card ---------- */
 .radio{background:var(--cobalt);color:var(--cream);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px;display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
@@ -468,6 +472,9 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
   <a class="pill" href="https://docs.google.com/spreadsheets/d/13GStMRQfbn5glWVkUPqFtW1oovyKhMDdRKD3m5cstBg/edit" target="_blank" rel="noopener">
     <span><b>Open the Spreadsheet</b><small>The original, always up to date ↗</small></span></a>
   <div class="burst" id="burst"></div>
+  <div class="hero-art"><a class="cupart" id="cupArt" href="#" target="_blank" rel="noopener" aria-label="Buy me a coffee">
+    <span class="cup-tag"><b>Buy me a coffee</b><small id="cupN"></small></span>
+    <img src="assets/coffee-hand.png" alt="" width="512" height="768" decoding="async"></a></div>
 </header>
 
 <section class="brand">
@@ -765,16 +772,10 @@ var cc = C.map(function(){return 0}), sc = S.map(function(){return 0});
 I.forEach(function(it){cc[it[0]]++; sc[it[1]]++});
 var nPicks = I.filter(function(it){return it[6]&1}).length;
 $('burst').innerHTML = burst('#3446C9',16)+'<span><span>'+I.length.toLocaleString()+'<br>links!<small>FREE</small></span></span>';
+var COFFEE = L.support && /^https:\/\//.test(L.support.url || '') ? L.support.url : 'https://buymeacoffee.com/freedesigntools';
 $('stats').innerHTML = [['var(--cream)',C.length+' collections'],['var(--cream)',S.length+' sections'],['var(--mint)',nPicks+' librarian picks']]
-  .map(function(a){return '<span style="--c:'+a[0]+'">'+a[1]+'</span>'}).join('') + '<a class="coffee" href="'+esc(L.support&&L.support.url||'https://buymeacoffee.com/freedesigntools')+'" target="_blank" rel="noopener">'+
-    '<svg viewBox="0 0 50 50" aria-hidden="true">'+
-      '<path class="steam" d="M19 13c-3-3 3-5 0-9"/><path class="steam s2" d="M27 13c-3-3 3-5 0-9"/>'+
-      '<ellipse cx="24" cy="44" rx="20" ry="4.5" fill="#FBF3E4" stroke="#1F1A17" stroke-width="2.4"/>'+
-      '<path d="M37 22h3.5a6 6 0 0 1 0 12H36" fill="none" stroke="#1F1A17" stroke-width="3"/>'+
-      '<path d="M9 17h29v14a10 10 0 0 1-10 10h-9A10 10 0 0 1 9 31z" fill="#FBF3E4" stroke="#1F1A17" stroke-width="2.4" stroke-linejoin="round"/>'+
-      '<path d="M9.3 24h28.4v5H9.3z" fill="#EF5B35"/>'+
-      '<ellipse cx="23.5" cy="17" rx="14.5" ry="2.6" fill="#6B3A22" stroke="#1F1A17" stroke-width="2.4"/>'+
-    '</svg><span class="tx"><b>Buy me a coffee</b>'+(L.support&&L.support.count?'<small>'+L.support.count+' supporters</small>':'')+'</span></a>';
+  .map(function(a){return '<span style="--c:'+a[0]+'">'+a[1]+'</span>'}).join('') + '<a class="coffee" href="'+esc(COFFEE)+'" target="_blank" rel="noopener">☕ Buy me a coffee'+(L.support&&L.support.count?' · '+L.support.count+' supporters':'')+'</a>';
+$('cupArt').href = COFFEE; $('cupN').textContent = L.support && L.support.count ? L.support.count + ' supporters' : 'keeps it free';
 
 var th = '<button class="tab" role="tab" data-c="-1" style="--c:var(--ink);--on:var(--cream)">Home</button>';
 C.forEach(function(c,i){ th += '<button class="tab" role="tab" data-c="'+i+'" style="'+cv(i)+'">'+esc(c.name)+'<span class="n">'+cc[i].toLocaleString()+'</span></button>'; });
