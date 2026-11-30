@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .burst span small{display:block;font:800 11px var(--head);letter-spacing:.1em;margin-top:4px;font-family:var(--head)}
 
 /* ---------- wordmark row ---------- */
-.brand{max-width:1440px;margin:0 auto;padding:40px 28px 10px;display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:end}
+.brand{max-width:1440px;margin:0 auto;padding:40px 28px 10px;display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:28px;align-items:end}
 .brand .tag{font:700 15px/1.35 var(--head);max-width:520px;margin-bottom:12px}
 h1{margin:0;font:800 clamp(40px,6.4vw,92px)/.86 var(--head);letter-spacing:-.045em}
 h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:inline-block;transform:rotate(-6deg) translateY(-.15em);margin:0 .08em}
@@ -328,6 +328,15 @@ footer small{opacity:.7}
 .sec.dealing .sec-body .row,.sec.dealing .sec-body .card,.sec.dealing .sec-body h4,.sec.dealing .sec-body .tip{animation:deal .38s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--k,0) * 16ms)}
 @media (prefers-reduced-motion:reduce){ .frow.a-lift,.ftab.a-grow,.sec.dealing .sec-body *{animation:none!important} .die.roll{animation:none} }
 
+/* radio queue: last 4 played / next 4 */
+.radio .rq{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:2px dashed rgba(251,243,228,.35);padding-top:10px}
+.radio .rq:empty{display:none}
+.radio .rq b{display:block;font:400 18px/1 var(--script);color:var(--mustard);margin-bottom:4px}
+.radio .rq em{opacity:.6;font-size:12px}
+.radio .qi{display:block;width:100%;text-align:left;border:0;background:none;color:#FBF3E4;padding:3px 6px;margin:0 -6px;border-radius:6px;font:600 12px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio .qi small{font-weight:400;opacity:.65;margin-left:6px}
+.radio .qi:hover{background:rgba(251,243,228,.16)}
+
 /* genre playlists + clickable genre in the radio */
 .gplay{border:0;background:var(--cobalt);color:#FBF3E4;width:18px;height:18px;border-radius:50%;font-size:8px;line-height:18px;padding:0;margin-left:6px;vertical-align:1px}
 .gplay:hover{transform:scale(1.15)}
@@ -357,6 +366,7 @@ footer small{opacity:.7}
 .alts a:hover{background:var(--ink);color:var(--paper)}
 .card-alts{padding:0 14px 10px;font:700 11px var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);display:flex;gap:6px;align-items:center}
 .playb{flex:none;border:0;background:var(--cobalt);color:#FBF3E4;width:20px;height:20px;border-radius:50%;font-size:9px;line-height:20px;padding:0}
+.playb.ext{background:var(--cream-2);color:var(--ink);display:inline-grid;place-items:center;text-decoration:none;font-size:10px}
 .row.playing{background:var(--cobalt);color:#FBF3E4}
 .row.playing .nt{color:#C9D0F5}
 button.tip{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
@@ -462,6 +472,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
         <button id="rShuf" class="on" title="Shuffle on — next is a random song from the library" aria-pressed="true">⤮</button><a id="rYT" href="#" target="_blank" rel="noopener" title="Open on YouTube">↗</a></div>
       <div class="rx" id="rX"></div>
     </div>
+    <div class="rq" id="rQ"></div>
   </div>
 </section>
 
@@ -867,7 +878,7 @@ function secHTML(si, s, words, filtering, cross){
       if (!filtering && pick==null) L.tips.forEach(function(t, ti){ if (t.s===si) h += '<button class="tip" data-t="'+ti+'"><b>Tip!</b><strong>'+esc(t.t)+'</strong> — '+esc((t.b||[]).slice(0,2).join(' ')).slice(0,160)+'… <u>Read more</u></button>'; });
       keys.forEach(function(k){
         var rows = s.subs[k].map(function(idx){ var it=I[idx];
-          return '<div class="row" data-i="'+idx+'"><a class="lnk" href="'+esc(it[4])+'" target="_blank" rel="noopener">'+favi(it[5])+'<span class="t">'+hl(it[3],words)+'</span>'+marks(it)+(it[7]?'<span class="nt">'+hl(it[7],words)+'</span>':'')+'</a>'+alts(it)+(it[1]===MUSIC_SEC && ytId(it[4]) ? '<button class="playb" data-i="'+idx+'" title="Play on PDL Radio">▶</button>' : '')+cm(idx)+fv(idx)+vt(idx)+'</div>';
+          return '<div class="row" data-i="'+idx+'"><a class="lnk" href="'+esc(it[4])+'" target="_blank" rel="noopener">'+favi(it[5])+'<span class="t">'+hl(it[3],words)+'</span>'+marks(it)+(it[7]?'<span class="nt">'+hl(it[7],words)+'</span>':'')+'</a>'+alts(it)+(it[1]===MUSIC_SEC && ytId(it[4]) ? (it[6] & 32 ? '<a class="playb ext" href="'+esc(it[4])+'" target="_blank" rel="noopener" title="Its owner only allows playing it on YouTube">↗</a>' : '<button class="playb" data-i="'+idx+'" title="Play on PDL Radio">▶</button>') : '')+cm(idx)+fv(idx)+vt(idx)+'</div>';
         });
         // a header is glued to its first link so it can never be stranded at the bottom of a column
         var gp = si === MUSIC_SEC && k ? '<button class="gplay" data-g="'+esc(k)+'" title="Play this genre on PDL Radio">▶</button>' : '';   // genre playlist
@@ -1239,7 +1250,7 @@ addEventListener('scroll', function(){ if (pv.classList.contains('on')){ pv.clas
 var MUSIC_SEC = S.findIndex(function(s){ return s.n === 'MUSIC'; });
 function ytId(u){ var m = u && (u.match(/[?&]v=([\w-]{11})/) || u.match(/youtu\.be\/([\w-]{11})/) || u.match(/youtube\.com\/(?:embed|shorts|live)\/([\w-]{11})/)); return m ? m[1] : null; }
 function ytList(u){ var m = u && u.match(/[?&]list=([\w-]{10,})/); return m && !/^RD/.test(m[1]) ? m[1] : null; }   // auto mixes can't be embedded
-var pool = []; I.forEach(function(it,i){ if (it[1]===MUSIC_SEC && ytId(it[4])) pool.push(i); });
+var pool = []; I.forEach(function(it,i){ if (it[1]===MUSIC_SEC && ytId(it[4]) && !(it[6] & 32)) pool.push(i); });   // flag 32 = owner blocks playback on other sites
 $('rGenre').textContent = pool.length + ' tracks from the Music collection';
 var yt, ytReady = false, pending = null, hist = [], hp = -1, curIdx = -1, playCount = {}, shufOn = true,
     plActive = false, pendingListVid = null, pendingListAdvance = false, badLists = {}, cueTimer = null, errStreak = 0, lastDir = 1, radio = $('radio');
@@ -1264,8 +1275,9 @@ window.onYouTubeIframeAPIReady = function(){
         var on = e.data === YT.PlayerState.PLAYING;
         $('rPlay').textContent = on ? '❚❚' : '▶'; $('mNowBtn').textContent = on ? '❚❚' : '▶'; radio.classList.toggle('spin', on);
       },
-      onError: function(){
+      onError: function(e){
         if (curIdx < 0) return;
+        if (e && (e.data === 100 || e.data === 101 || e.data === 150) && !pendingListVid) markBad(curIdx);   // deleted or blocked on other sites
         if (pendingListVid){ clearTimeout(cueTimer); var bl = ytList(I[curIdx][4]); if (bl) badLists[bl] = 1;
           pendingListVid = null; pendingListAdvance = false; plActive = false; var f = ytId(I[curIdx][4]); if (f){ yt.loadVideoById(f); return; } }
         if (++errStreak > 5) return;   // several broken videos in a row: stop instead of looping
@@ -1289,38 +1301,60 @@ function playIndex(i){
   else { plActive = false; pendingListVid = null; yt.loadVideoById(id); }
 }
 function playTrack(i){ lastDir = 1; if (genrePool && genrePool.indexOf(i) < 0){ genrePool = null; genreName = ''; }   // picked a song outside the genre
-  playCount[i] = (playCount[i] || 0) + 1; hist = hist.slice(0, hp + 1); hist.push(i); hp = hist.length - 1; playIndex(i); }
+  playCount[i] = (playCount[i] || 0) + 1; hist = hist.slice(0, hp + 1); hist.push(i); hp = hist.length - 1; playIndex(i); fillQueue(); }
 // genre playlists: shuffle only within one genre of the Music section
 var genrePool = null, genreName = '';
 function genreTracks(g){ return pool.filter(function(i){ return (I[i][2] || '') === g; }); }
-function playGenre(g){ var p = genreTracks(g); if (!p.length) return; genrePool = p; genreName = g;
+function playGenre(g){ var p = genreTracks(g); if (!p.length) return; genrePool = p; genreName = g; upQ = [];
   shufOn = true; $('rShuf').classList.add('on'); $('rShuf').setAttribute('aria-pressed', true); shuffleNext(); }
 function openGenre(g){   // radio genre label -> that genre's folder tab in the Music collection
   var mc = MUSIC_SEC >= 0 ? S[MUSIC_SEC].c : -1; if (mc < 0 || !g) return;
   subSel[MUSIC_SEC] = g; st.q = ''; $('q').value = ''; st.c = mc; render(); jumpTo($('s' + MUSIC_SEC)); }
 $('rGenre').onclick = function(e){ e.preventDefault(); if (curIdx >= 0) openGenre(I[curIdx][2]); };
 $('main').addEventListener('click', function(e){ var b = e.target.closest('.gplay'); if (b){ e.preventDefault(); e.stopPropagation(); playGenre(b.dataset.g); } });
-function shuffleNext(){   // no repeats: random among the least-played songs this session (within the genre if one is playing)
-  var src = genrePool && genrePool.length ? genrePool : pool;
-  if (!src.length) return;
-  var cand = src.filter(function(i){ return i !== curIdx; }); if (!cand.length) cand = src.slice();
+// songs YouTube refused to play here (owner blocks other websites): remembered so the radio stops picking them
+var ytBad = load('pdl-yt-bad');
+function markBad(i){ var id = ytId(I[i][4]); if (id){ ytBad[id] = 1; store('pdl-yt-bad', ytBad); } upQ = upQ.filter(function(x){ return x !== i; }); }
+// the queue: the next 4 songs are picked in advance so the card can show them
+var upQ = [];
+function radioSrc(){ return (genrePool && genrePool.length ? genrePool : pool).filter(function(i){ return !ytBad[ytId(I[i][4])]; }); }
+function pickShuffle(skip){   // no repeats: random among the least-played songs this session (within the genre if one is playing)
+  var src = radioSrc(); if (!src.length) return null;
+  var cand = src.filter(function(i){ return i !== curIdx && skip.indexOf(i) < 0; }); if (!cand.length) cand = src.filter(function(i){ return i !== curIdx; }); if (!cand.length) return null;
   var min = Math.min.apply(null, cand.map(function(i){ return playCount[i] || 0; }));
   var least = cand.filter(function(i){ return (playCount[i] || 0) === min; });
-  playTrack(least[Math.random() * least.length | 0]);
+  return least[Math.random() * least.length | 0];
+}
+function fillQueue(){
+  var src = radioSrc(); upQ = upQ.filter(function(i){ return src.indexOf(i) >= 0 && i !== curIdx; });
+  while (upQ.length < 4){ var x = pickShuffle(upQ.concat(hist.slice(hp + 1))); if (x == null || upQ.indexOf(x) >= 0) break; upQ.push(x); }
+  renderQueue();
+}
+function renderQueue(){
+  if (curIdx < 0){ $('rQ').innerHTML = ''; return; }
+  var before = hist.slice(Math.max(0, hp - 4), hp), after = hist.slice(hp + 1).concat(upQ).slice(0, 4);
+  function li(i){ return '<button class="qi" data-i="'+i+'" title="Play '+esc(I[i][3])+'"><span>'+esc(I[i][3])+'</span><small>'+esc(I[i][2]||'')+'</small></button>'; }
+  $('rQ').innerHTML = '<div><b>Before</b>'+(before.length ? before.map(li).join('') : '<em>—</em>')+'</div>'+
+    '<div><b>Up next'+(genreName ? ' · '+esc(genreName) : '')+'</b>'+(after.length ? after.map(li).join('') : '<em>—</em>')+'</div>';
+}
+$('rQ').addEventListener('click', function(e){ var b = e.target.closest('.qi'); if (!b) return; var i = +b.dataset.i, k = upQ.indexOf(i); if (k >= 0) upQ.splice(k, 1); playTrack(i); });
+function shuffleNext(){
+  fillQueue(); var nx = upQ.shift(); if (nx == null) return;
+  playTrack(nx);
 }
 function nextTrack(){ lastDir = 1;
   if (plActive && yt && yt.getPlaylist){ var pl = yt.getPlaylist() || [], ix = yt.getPlaylistIndex ? yt.getPlaylistIndex() : -1;
     if (pl.length && ix > -1 && ix < pl.length - 1){ yt.nextVideo(); return; } }
-  if (hp < hist.length - 1){ hp++; playIndex(hist[hp]); return; }
+  if (hp < hist.length - 1){ hp++; playIndex(hist[hp]); renderQueue(); return; }
   shuffleNext();
 }
-function prevTrack(){ lastDir = -1; if (plActive && yt && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; } if (hp > 0){ hp--; playIndex(hist[hp]); } }
+function prevTrack(){ lastDir = -1; if (plActive && yt && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; } if (hp > 0){ hp--; playIndex(hist[hp]); renderQueue(); } }
 function toggle(){ if (curIdx < 0){ shuffleNext(); return; } if (!yt || !yt.getPlayerState) return; yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); }
 $('rNext').onclick = $('mNext').onclick = nextTrack; $('rPrev').onclick = $('mPrev').onclick = prevTrack; $('rPlay').onclick = $('mNowBtn').onclick = toggle;
 $('rShuf').onclick = function(){ shufOn = !shufOn; this.classList.toggle('on', shufOn); this.setAttribute('aria-pressed', shufOn);
   this.title = shufOn ? 'Shuffle on — next is a random song from the library' : 'Shuffle off — next continues this song’s YouTube playlist'; };
 // ▶ on Music rows plays that track here
-$('main').addEventListener('click', function(e){ var b = e.target.closest('.playb'); if (b){ e.preventDefault(); playTrack(+b.dataset.i); } });
+$('main').addEventListener('click', function(e){ var b = e.target.closest('.playb:not(.ext)'); if (b){ e.preventDefault(); playTrack(+b.dataset.i); } });
 // seek bar
 function fmtTime(s){ s = Math.max(0, Math.floor(s)); var m = Math.floor(s/60), r = s%60, h = Math.floor(m/60); m %= 60; return (h ? h+':'+String(m).padStart(2,'0') : m)+':'+String(r).padStart(2,'0'); }
 var scrub = false;

@@ -949,6 +949,22 @@ def build(src):
                 genre = re.sub(r"\s*IG(\s+Cooking)?\s+Channels$", "", sub, flags=re.I).strip()
                 it[2] = "IG Cooking Channels · " + genre if genre else "IG Cooking Channels"
 
+    # music videos whose owners block playback on other websites (YouTube error 150/101) or that are gone (100):
+    # listed in music_blocked.json (from a playback scan); flag 32 keeps them out of PDL Radio
+    try:
+        blocked = set(json.loads(Path("music_blocked.json").read_text(encoding="utf-8")).get("ids", []))
+    except Exception:
+        blocked = set()
+    if blocked:
+        yt = re.compile(r"(?:[?&]v=|youtu\.be/|youtube\.com/(?:embed|shorts|live)/)([\w-]{11})")
+        n_bl = 0
+        for it in items:
+            m = yt.search(it[4] or "")
+            if m and m.group(1) in blocked:
+                it[6] |= 32
+                n_bl += 1
+        print(f"  {n_bl} music videos marked as not playable on other sites (music_blocked.json)")
+
     out = {
         "collections": [{"name": n, "c": None, "code": c, "color": col} for n, c, col in OUT_COLLECTIONS],
         "sections": sections,
