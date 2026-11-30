@@ -349,6 +349,12 @@ footer small{opacity:.7}
 .frow.a-lift{animation:lift .42s cubic-bezier(.25,1.2,.4,1)}
 /* tab sets that fit on one line have no folder band to lift: the tab rises from its base instead */
 @keyframes grow{0%{transform:scaleY(.45)}60%{transform:scaleY(1.12)}100%{transform:none}}
+.fmenu{background:var(--paper);border-bottom:var(--bw) solid var(--line);padding:10px 16px 12px;columns:3 200px;column-gap:18px}   /* the "More" folder's list */
+.fmenu .ftab.fitem{display:flex;width:100%;margin:0;padding:5px 8px;border-radius:7px;white-space:normal;text-align:left;break-inside:avoid;line-height:1.25}
+.fmenu .ftab.fitem::before{display:none}
+.fmenu .ftab.fitem:hover{background:var(--t)}
+.fmenu .ftab.fitem small{margin-left:auto;padding-left:8px}
+html.dark .fmenu .ftab.fitem{color:var(--ink)!important} html.dark .fmenu .ftab.fitem:hover{color:#1F1A17!important}
 .ftab.a-grow{transform-origin:50% 100%;animation:grow .4s cubic-bezier(.3,1.4,.5,1)}
 @keyframes deal{from{opacity:0;transform:translateY(10px) rotate(-1.5deg)}to{opacity:1;transform:none}}
 .sec.dealing .sec-body .row,.sec.dealing .sec-body .card,.sec.dealing .sec-body h4,.sec.dealing .sec-body .tip{animation:deal .38s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--k,0) * 16ms)}
@@ -931,9 +937,15 @@ function secHTML(si, s, words, filtering, cross){
     if (ft){
       h += '<div class="ftabs" role="group" aria-label="Filter '+esc(nm)+' by category"><button class="ftab" data-si="'+si+'" data-k="" style="--t:'+FT[0]+'" aria-pressed="'+(pick==null)+'">All<small>'+s.n+'</small></button>';
       if (hasGen) h += '<button class="ftab" data-si="'+si+'" data-k="__general__" style="--t:'+FT[0]+'" aria-pressed="'+(pick==='')+'">General<small>'+s.subs[''].length+'</small></button>';
+      // more than 12 folders: the 8 biggest (plus the open one) stay as folders, the rest go in a "More" folder's list
+      var many = named.length + (hasGen ? 2 : 1) > 12, big = {}, rest = [];
+      if (many) named.slice().sort(function(a, b){ return s.subs[b].length - s.subs[a].length || (a < b ? -1 : 1); }).slice(0, 8).forEach(function(k){ big[k] = 1; });
       named.forEach(function(k, n){
-        h += '<button class="ftab" data-si="'+si+'" data-k="'+esc(k)+'" style="--t:'+FT[1+n%(FT.length-1)]+'" aria-pressed="'+(pick===k)+'"><i>'+String(n+1).padStart(2,'0')+'</i>'+esc(k)+'<small>'+s.subs[k].length+'</small></button>'; });
+        var b = '<button class="ftab'+(many && !big[k] && pick !== k ? ' fitem' : '')+'" data-si="'+si+'" data-k="'+esc(k)+'" style="--t:'+FT[1+n%(FT.length-1)]+'" aria-pressed="'+(pick===k)+'"><i>'+String(n+1).padStart(2,'0')+'</i>'+esc(k)+'<small>'+s.subs[k].length+'</small></button>';
+        if (many && !big[k] && pick !== k) rest.push(b); else h += b; });
+      if (rest.length) h += '<button class="ftab fmore" data-si="'+si+'" style="--t:'+FT[0]+'" aria-expanded="false">More<small>'+rest.length+'</small> ▾</button>';
       h += '</div>';
+      if (rest.length) h += '<div class="fmenu" id="fm'+si+'" hidden>'+rest.join('')+'</div>';
     }
     h += '<div class="sec-body">';
     if (si === MUSIC_SEC && pick) h += '<button class="gplay big" data-g="'+esc(pick)+'">▶ Play all '+esc(pick)+' <small>'+genreTracks(pick).length+' tracks, shuffled</small></button>';
@@ -1180,6 +1192,7 @@ document.addEventListener('keydown', function(e){ if (e.key==='Escape') closeDra
 $('main').addEventListener('click', function(e){
   var d=e.target.closest('.drawer'); if(d){ go(+d.dataset.c); return; }
   var sc2=e.target.closest('.shchip'); if(sc2){ jumpTo($('sh'+sc2.dataset.sh)); return; }
+  var mo=e.target.closest('.fmore'); if(mo){ var fm=$('fm'+mo.dataset.si); fm.hidden=!fm.hidden; mo.setAttribute('aria-expanded', !fm.hidden); return; }
   var f=e.target.closest('.ftab'); if(f && last){
     // redraw only this section, and keep the clicked tab exactly where it was on screen
     var si=+f.dataset.si, k=f.dataset.k, y=f.getBoundingClientRect().top;
