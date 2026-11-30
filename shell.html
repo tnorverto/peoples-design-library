@@ -76,7 +76,7 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 .hero-art{position:absolute;left:0;right:0;top:0;bottom:-6.78%;pointer-events:none;z-index:1;-webkit-mask:linear-gradient(#000,#000) top left/100% calc(93.65% + 2px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") left calc(93.65% + 15.5px)/48px 16px repeat-x;mask:linear-gradient(#000,#000) top left/100% calc(93.65% + 2px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") left calc(93.65% + 15.5px)/48px 16px repeat-x}
 /* the drawing is 512x820: row 768 sits on the hero edge (6.78% = 52/768 below it), and the sleeve below is cut along the wave, 1.5px past its edge so no red seam shows */
 .cupart{position:absolute;right:7%;top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
-.cupart img,.cupart .pour{height:100%;width:auto;display:block}
+.cupart img,.cupart .pour{height:100%;width:auto;display:block;transform:translateY(5%)}   /* hand and cup sit a little lower; the sleeve still reaches the wave */
 /* the coffee stream is drawn live: a wavy ribbon from the top edge to the cup rim (image space 512x768) */
 .cupart .pour{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
 .cupart .pour .liq{fill:#1F1A17}
