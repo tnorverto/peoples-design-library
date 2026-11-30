@@ -71,9 +71,10 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
    Light mode: the sleeve runs over the wave and a little into the page; its side lines fade out, and its cream is the
    page's cream, so the arm blends into the page (no wave edge, no red seam across it).
    Dark mode: a cream sleeve can't blend into a dark page, so the wave sits in front and the arm goes behind it. */
-.cuff{position:absolute;left:0;top:100%;width:100%;height:24px;margin-top:-1px;overflow:visible;pointer-events:none;z-index:2}   /* black line closing the sleeve along the wave */
+.cuff{position:absolute;left:0;top:100%;width:100%;height:24px;margin-top:-1px;overflow:visible;pointer-events:none;z-index:1}   /* black line closing the sleeve just above the wave */
 .hero-art{position:absolute;left:0;right:0;top:0;bottom:-34px;pointer-events:none;z-index:1}
-.hero-art{-webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") left calc(100% - 19px)/48px 16px repeat-x;mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") left calc(100% - 19px)/48px 16px repeat-x}   /* the sleeve runs down to the wave and its bottom follows the scallops */
+.hero::after{z-index:2}
+.hero-art{-webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat;mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat}   /* arm ends at the hero edge; the red wave passes in front */
 .cupart{position:absolute;right:7%;top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
 .cupart img,.cupart .pour{height:100%;width:auto;display:block}
 /* the coffee stream is drawn live: a wavy ribbon from the top edge to the cup rim (image space 512x768) */
@@ -794,10 +795,9 @@ $('cupArt').href = COFFEE;
 (function(){ var A = 7, P = 96, l = [], r = [], y;
   for (y = -520; y <= 316; y += 4) l.push((234 + A * Math.sin(2 * Math.PI * y / P)).toFixed(1) + ',' + y);
   for (y = 316; y >= -520; y -= 4) r.push((276 + A * Math.sin(2 * Math.PI * (y + 10) / P)).toFixed(1) + ',' + y);   // edges nearly in step: a smooth wavy pour
-  $('pourPath').setAttribute('d', 'M' + l.join(' L') + ' L' + r.join(' L') + 'Z'); })();  function cuff(){ var im = document.querySelector('#cupArt img'), sv = $('cuffLine'), r = im.getBoundingClientRect(), h = sv.getBoundingClientRect(), k = r.width / 512, x0 = r.left - h.left + 156 * k, x1 = r.left - h.left + 350 * k, d = '', n;
+  $('pourPath').setAttribute('d', 'M' + l.join(' L') + ' L' + r.join(' L') + 'Z'); })();  function cuff(){ var im = document.querySelector('#cupArt img'), sv = $('cuffLine'), r = im.getBoundingClientRect(), h = sv.getBoundingClientRect(), k = r.width / 512, x0 = r.left - h.left + 156 * k, x1 = r.left - h.left + 350 * k;
     if (!r.width) { sv.innerHTML = ''; return; }
-    for (n = Math.floor(x0 / 48) * 48; n < x1; n += 48) d += 'M' + n + ' 2C' + (n + 12) + ' 2 ' + (n + 12) + ' 16 ' + (n + 24) + ' 16S' + (n + 36) + ' 2 ' + (n + 48) + ' 2';
-    sv.innerHTML = '<clipPath id="cuffClip"><rect x="' + x0.toFixed(1) + '" y="-20" width="' + (x1 - x0).toFixed(1) + '" height="60"/></clipPath><path d="' + d + '" clip-path="url(#cuffClip)" fill="none" stroke="#1F1A17" stroke-width="' + (15 * k).toFixed(1) + '"/>'; }
+    sv.innerHTML = '<path d="M' + x0.toFixed(1) + ' ' + (2 - 7.5 * k).toFixed(1) + 'H' + x1.toFixed(1) + '" stroke="#1F1A17" stroke-width="' + (15 * k).toFixed(1) + '"/>'; }
   var cupImg = document.querySelector('#cupArt img'); cupImg.complete ? cuff() : cupImg.addEventListener('load', cuff); addEventListener('resize', cuff);
   $('cupN').textContent = L.support && L.support.count ? L.support.count + ' supporters' : 'keeps it free';
 
