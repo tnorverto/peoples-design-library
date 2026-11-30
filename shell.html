@@ -31,7 +31,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menubar .now{display:none;align-items:center;gap:8px;font:500 12.5px var(--sans);max-width:360px}
 .menubar .now.on{display:flex}
 .menubar .now span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.menubar .now button{border:0;background:var(--mustard);color:var(--ink);width:24px;height:24px;border-radius:50%;font-size:10px}
+.menubar .now button{border:0;background:var(--mustard);color:#1F1A17;width:24px;height:24px;border-radius:50%;font-size:10px;flex:none;padding:0}
+.menubar .now button.sm{background:#FBF3E4;width:20px;height:20px;font-size:8px}
+.menubar .now button:hover{transform:scale(1.1)}
+.menubar .now{gap:5px}
+.menubar .now span{margin-left:3px}
 
 /* ---------- hero: tomato grid band ---------- */
 .hero{position:relative;background:var(--tomato);
@@ -313,6 +317,13 @@ footer small{opacity:.7}
   .pv{display:none}
 }
 
+/* folder-tab switch: the folder pops out, its links are dealt in like cards */
+@keyframes pullout{0%{transform:translateY(9px)}55%{transform:translateY(-6px)}100%{transform:none}}
+.ftab.pulled{animation:pullout .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes deal{from{opacity:0;transform:translateY(10px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.sec.dealing .sec-body .row,.sec.dealing .sec-body .card,.sec.dealing .sec-body h4,.sec.dealing .sec-body .tip{animation:deal .38s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(var(--k,0) * 16ms)}
+@media (prefers-reduced-motion:reduce){ .ftab.pulled,.sec.dealing .sec-body *{animation:none!important} .die.roll{animation:none} }
+
 /* ---------- ported features ---------- */
 .die{flex:none;overflow:visible;transform:rotate(-8deg)}
 .die rect{fill:var(--mustard);stroke:var(--line);stroke-width:2}
@@ -410,7 +421,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
   <a href="#" id="mComm">Community</a>
   <a href="https://docs.google.com/spreadsheets/d/13GStMRQfbn5glWVkUPqFtW1oovyKhMDdRKD3m5cstBg/edit" target="_blank" rel="noopener">Spreadsheet ↗</a>
   <span class="sp"></span>
-  <span class="now" id="mNow"><button id="mNowBtn" title="Play / pause">❚❚</button><span id="mNowT"></span></span>
+  <span class="now" id="mNow"><button class="sm" id="mPrev" title="Previous" aria-label="Previous">⏮</button><button id="mNowBtn" title="Play / pause" aria-label="Play / pause">❚❚</button><button class="sm" id="mNext" title="Next" aria-label="Next">⏭</button><span id="mNowT"></span></span>
   <span class="auth" id="authBox"></span>
   <button class="theme" id="themeBtn" title="Dark / light mode">☾</button>
 </nav>
@@ -1088,6 +1099,10 @@ $('main').addEventListener('click', function(e){
     var ns = tmp.firstChild; sec.replaceWith(ns); markTabRows(ns); if (obs) obs.observe(ns);
     var nf = ns.querySelector('.ftab[data-k="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]');
     if (nf) window.scrollBy(0, nf.getBoundingClientRect().top - y);
+    // the folder pops out, then its links are dealt in one after another
+    if (nf) nf.classList.add('pulled');
+    [].forEach.call(ns.querySelectorAll('.sec-body .row, .sec-body .card, .sec-body .gh h4, .sec-body .tip'), function(el, n){ el.style.setProperty('--k', Math.min(n, 40)); });
+    ns.classList.add('dealing'); setTimeout(function(){ ns.classList.remove('dealing'); if (nf) nf.classList.remove('pulled'); }, 1200);
   }
 });
 $('index').addEventListener('click', function(e){
@@ -1208,7 +1223,7 @@ function ytList(u){ var m = u && u.match(/[?&]list=([\w-]{10,})/); return m && !
 var pool = []; I.forEach(function(it,i){ if (it[1]===MUSIC_SEC && ytId(it[4])) pool.push(i); });
 $('rGenre').textContent = pool.length + ' tracks from the Music collection';
 var yt, ytReady = false, pending = null, hist = [], hp = -1, curIdx = -1, playCount = {}, shufOn = true,
-    plActive = false, pendingListVid = null, pendingListAdvance = false, badLists = {}, cueTimer = null, errStreak = 0, radio = $('radio');
+    plActive = false, pendingListVid = null, pendingListAdvance = false, badLists = {}, cueTimer = null, errStreak = 0, lastDir = 1, radio = $('radio');
 function loadYT(){ if ($('ytapi')) return; var s=document.createElement('script'); s.id='ytapi'; s.src='https://www.youtube.com/iframe_api'; document.body.appendChild(s); }
 function watchCue(lid){   // blocked playlists often fail silently: fall back to the single video
   clearTimeout(cueTimer);
@@ -1235,7 +1250,7 @@ window.onYouTubeIframeAPIReady = function(){
         if (pendingListVid){ clearTimeout(cueTimer); var bl = ytList(I[curIdx][4]); if (bl) badLists[bl] = 1;
           pendingListVid = null; pendingListAdvance = false; plActive = false; var f = ytId(I[curIdx][4]); if (f){ yt.loadVideoById(f); return; } }
         if (++errStreak > 5) return;   // several broken videos in a row: stop instead of looping
-        setTimeout(function(){ if (yt.getPlayerState && yt.getPlayerState() === YT.PlayerState.PLAYING) return; nextTrack(); }, 1000);
+        setTimeout(function(){ if (yt.getPlayerState && yt.getPlayerState() === YT.PlayerState.PLAYING) return; if (lastDir < 0 && hp > 0) prevTrack(); else nextTrack(); }, 1000);   // skip in the direction you were going
       } }});
 };
 function songTitle(){ var vd = yt && yt.getVideoData ? yt.getVideoData() || {} : {}, t = vd.title || '';
@@ -1254,7 +1269,7 @@ function playIndex(i){
   if (lid){ plActive = true; pendingListVid = id; yt.cuePlaylist({listType:'playlist', list: lid}); watchCue(lid); }
   else { plActive = false; pendingListVid = null; yt.loadVideoById(id); }
 }
-function playTrack(i){ playCount[i] = (playCount[i] || 0) + 1; hist = hist.slice(0, hp + 1); hist.push(i); hp = hist.length - 1; playIndex(i); }
+function playTrack(i){ lastDir = 1; playCount[i] = (playCount[i] || 0) + 1; hist = hist.slice(0, hp + 1); hist.push(i); hp = hist.length - 1; playIndex(i); }
 function shuffleNext(){   // no repeats: random among the least-played songs this session
   if (!pool.length) return;
   var cand = pool.filter(function(i){ return i !== curIdx; }); if (!cand.length) cand = pool.slice();
@@ -1262,15 +1277,15 @@ function shuffleNext(){   // no repeats: random among the least-played songs thi
   var least = cand.filter(function(i){ return (playCount[i] || 0) === min; });
   playTrack(least[Math.random() * least.length | 0]);
 }
-function nextTrack(){
+function nextTrack(){ lastDir = 1;
   if (plActive && yt && yt.getPlaylist){ var pl = yt.getPlaylist() || [], ix = yt.getPlaylistIndex ? yt.getPlaylistIndex() : -1;
     if (pl.length && ix > -1 && ix < pl.length - 1){ yt.nextVideo(); return; } }
   if (hp < hist.length - 1){ hp++; playIndex(hist[hp]); return; }
   shuffleNext();
 }
-function prevTrack(){ if (plActive && yt && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; } if (hp > 0){ hp--; playIndex(hist[hp]); } }
+function prevTrack(){ lastDir = -1; if (plActive && yt && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; } if (hp > 0){ hp--; playIndex(hist[hp]); } }
 function toggle(){ if (curIdx < 0){ shuffleNext(); return; } if (!yt || !yt.getPlayerState) return; yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); }
-$('rNext').onclick = nextTrack; $('rPrev').onclick = prevTrack; $('rPlay').onclick = $('mNowBtn').onclick = toggle;
+$('rNext').onclick = $('mNext').onclick = nextTrack; $('rPrev').onclick = $('mPrev').onclick = prevTrack; $('rPlay').onclick = $('mNowBtn').onclick = toggle;
 $('rShuf').onclick = function(){ shufOn = !shufOn; this.classList.toggle('on', shufOn); this.setAttribute('aria-pressed', shufOn);
   this.title = shufOn ? 'Shuffle on — next is a random song from the library' : 'Shuffle off — next continues this song’s YouTube playlist'; };
 // ▶ on Music rows plays that track here
