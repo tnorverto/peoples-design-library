@@ -73,9 +73,9 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
    Light mode: the sleeve runs over the wave and a little into the page; its side lines fade out, and its cream is the
    page's cream, so the arm blends into the page (no wave edge, no red seam across it).
    Dark mode: a cream sleeve can't blend into a dark page, so the wave sits in front and the arm goes behind it. */
-.cuff{position:absolute;left:0;top:100%;width:100%;height:24px;margin-top:-1px;overflow:visible;pointer-events:none;z-index:1}   /* cuff line across the sleeve, just above the wave */
+.cuff{position:absolute;left:0;top:100%;width:100%;height:24px;margin-top:-1px;overflow:visible;pointer-events:none;z-index:1}   /* cuff line closing the sleeve, just above the wave */
 .hero-art{position:absolute;left:0;right:0;top:0;bottom:-34px;pointer-events:none;z-index:1}
-.hero-art{-webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") left calc(100% - 19px)/48px 16px repeat-x;mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") left calc(100% - 19px)/48px 16px repeat-x}   /* the sleeve runs past the wave edge, its bottom follows the scallops */
+.hero-art{-webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px - var(--cuf,0px)) no-repeat;mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px - var(--cuf,0px)) no-repeat}   /* the sleeve ends at its cuff line (--cuf is set by cuff()) */
 .cupart{position:absolute;right:7%;top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
 .cupart img,.cupart .pour{height:100%;width:auto;display:block}
 /* the coffee stream is drawn live: a wavy ribbon from the top edge to the cup rim (image space 512x768) */
@@ -89,7 +89,7 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 @media (prefers-reduced-motion:reduce){ .cupart:hover .pour .liq,.cupart:hover .cup-tag{animation:none} }
 @media (max-width:1300px){ .burst{left:calc(4% + 116px);top:100px;width:116px;height:116px} .cupart{right:3%} }
 @media (max-width:1100px){ .burst{left:calc(3% + 104px);top:108px;width:104px;height:104px} .cupart{right:2%;--cupTop:46%} .cupart img,.cupart .pour{height:86%;position:absolute;top:auto;left:auto;bottom:0;right:0} .cupart{width:154px} }
-.cup-tag{position:absolute;right:calc(100% - 26px);top:70%;z-index:2;transform:rotate(-7deg);white-space:nowrap;background:var(--mustard);border:2.5px solid #1F1A17;border-radius:999px;padding:5px 14px 6px;box-shadow:0 4px 0 #1F1A17;text-align:center}
+.cup-tag{position:absolute;right:calc(100% - 26px);top:60%;z-index:2;transform:rotate(-7deg);white-space:nowrap;background:var(--mustard);border:2.5px solid #1F1A17;border-radius:999px;padding:5px 14px 6px;box-shadow:0 4px 0 #1F1A17;text-align:center}
 .cup-tag b{display:block;font:400 20px/1 var(--script)}
 .cup-tag small{display:block;font:800 10px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
 @media (prefers-reduced-motion:reduce){ .cupart img{transition:none} }
@@ -816,6 +816,7 @@ $('cupArt').href = COFFEE;
   for (y = 316; y >= -520; y -= 4) r.push((276 + A * Math.sin(2 * Math.PI * (y + 10) / P)).toFixed(1) + ',' + y);   // edges nearly in step: a smooth wavy pour
   $('pourPath').setAttribute('d', 'M' + l.join(' L') + ' L' + r.join(' L') + 'Z'); })();  function cuff(){ var im = document.querySelector('#cupArt img'), sv = $('cuffLine'), r = im.getBoundingClientRect(), h = sv.getBoundingClientRect(), k = r.width / 512, x0 = r.left - h.left + 158 * k, x1 = r.left - h.left + 349 * k;
     if (!r.width) { sv.innerHTML = ''; return; }
+    im.closest('.hero-art').style.setProperty('--cuf', (20 * k).toFixed(1) + 'px');
     sv.innerHTML = '<path d="M' + x0.toFixed(1) + ' ' + (1 - 26 * k).toFixed(1) + 'H' + x1.toFixed(1) + '" stroke="#1F1A17" stroke-width="' + (15 * k).toFixed(1) + '"/>'; }
   var cupImg = document.querySelector('#cupArt img'); cupImg.complete ? cuff() : cupImg.addEventListener('load', cuff); addEventListener('resize', cuff);
   $('cupN').textContent = L.support && L.support.count ? L.support.count + ' supporters' : 'keeps it free';
