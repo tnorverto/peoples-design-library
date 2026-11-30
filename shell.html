@@ -67,11 +67,13 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 .stats span{font:700 12.5px var(--head);border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--c)}
 .coffee{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font:700 12.5px var(--head);text-decoration:none;color:var(--dk);border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--mustard)}
 .coffee:hover{transform:translateY(-1px)}
-/* hero drawing: coffee pours in from the top edge into a cup held up by a hand rising out of the wave.
-   The layer reaches down over the scallops and is cut by the same wave shape, so the arm vanishes exactly along it. */
-.hero-art{position:absolute;left:0;right:0;top:0;bottom:-15px;pointer-events:none;z-index:1;
-  -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x;
-          mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x}
+/* hero drawing: coffee pours in from the top edge into a cup held up by a hand rising out of the page.
+   Light mode: the sleeve runs over the wave and a little into the page; its side lines fade out, and its cream is the
+   page's cream, so the arm blends into the page (no wave edge, no red seam across it).
+   Dark mode: a cream sleeve can't blend into a dark page, so the wave sits in front and the arm goes behind it. */
+.hero-art{position:absolute;left:0;right:0;top:0;bottom:-34px;pointer-events:none;z-index:1}
+html.dark .hero::after{z-index:2}
+html.dark .hero-art{-webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat;mask:linear-gradient(#000,#000) top left/100% calc(100% - 34px) no-repeat}   /* arm ends at the hero edge, behind the wave */
 .cupart{position:absolute;right:7%;top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
 .cupart img,.cupart .pour{height:100%;width:auto;display:block}
 /* the coffee stream is drawn live: a wavy ribbon from the top edge to the cup rim (image space 512x768) */
@@ -484,7 +486,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
   <div class="burst" id="burst"></div>
   <div class="hero-art"><a class="cupart" id="cupArt" href="#" target="_blank" rel="noopener" aria-label="Buy me a coffee">
     <span class="cup-tag"><b>Buy me a coffee</b><small id="cupN"></small></span>
-    <img src="assets/coffee-hand.png?v=4" alt="" width="512" height="768" decoding="async"><svg class="pour" viewBox="0 0 512 768" aria-hidden="true"><defs><clipPath id="pourClip"><rect x="0" y="-420" width="512" height="732"/></clipPath></defs><g clip-path="url(#pourClip)"><path class="liq" id="pourPath"/></g></svg></a></div>
+    <img src="assets/coffee-hand.png?v=5" alt="" width="512" height="768" decoding="async"><svg class="pour" viewBox="0 0 512 768" aria-hidden="true"><defs><clipPath id="pourClip"><rect x="0" y="-420" width="512" height="732"/></clipPath></defs><g clip-path="url(#pourClip)"><path class="liq" id="pourPath"/></g></svg></a></div>
 </header>
 
 <section class="brand">
