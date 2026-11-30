@@ -365,6 +365,7 @@ button.tip:hover{transform:rotate(0) translateY(-2px)}
 .radio .seek{height:8px;border:2px solid var(--line);border-radius:999px;background:#25308F;margin-top:10px;cursor:pointer;overflow:hidden;touch-action:none}
 .radio .seek .el{height:100%;width:0;background:var(--mustard)}
 .radio .time{font:600 11px var(--sans);opacity:.75;margin-top:3px;min-height:14px}
+.radio .ctl .big{font-size:16px;letter-spacing:-1px}
 .radio .ctl #rShuf{opacity:.55}
 .radio .ctl #rShuf.on{opacity:1;background:var(--mint)}
 .radio .rx{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px}
@@ -432,7 +433,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
       <div class="song" id="rSong">Press play</div>
       <div class="genre" id="rGenre"></div>
       <div class="seek" id="rSeek" title="Seek"><div class="el" id="rEl"></div></div><div class="time" id="rTime"></div>
-      <div class="ctl"><button id="rPrev" title="Previous">⏮</button><button id="rPlay" class="big" title="Play / pause">▶ Play</button><button id="rNext" title="Next">⏭</button>
+      <div class="ctl"><button id="rPrev" title="Previous">⏮</button><button id="rPlay" class="big" title="Play / pause" aria-label="Play / pause">▶</button><button id="rNext" title="Next">⏭</button>
         <button id="rShuf" class="on" title="Shuffle on — next is a random song from the library" aria-pressed="true">⤮</button><a id="rYT" href="#" target="_blank" rel="noopener" title="Open on YouTube">↗</a></div>
       <div class="rx" id="rX"></div>
     </div>
@@ -1220,7 +1221,7 @@ window.onYouTubeIframeAPIReady = function(){
         if (e.data === YT.PlayerState.ENDED) nextTrack();
         if (e.data === YT.PlayerState.PLAYING){ errStreak = 0; songTitle(); }
         var on = e.data === YT.PlayerState.PLAYING;
-        $('rPlay').textContent = on ? '❚❚ Pause' : '▶ Play'; $('mNowBtn').textContent = on ? '❚❚' : '▶'; radio.classList.toggle('spin', on);
+        $('rPlay').textContent = on ? '❚❚' : '▶'; $('mNowBtn').textContent = on ? '❚❚' : '▶'; radio.classList.toggle('spin', on);
       },
       onError: function(){
         if (curIdx < 0) return;
