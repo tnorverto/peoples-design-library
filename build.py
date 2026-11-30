@@ -273,10 +273,13 @@ def parse_sheet(col_i, html):
 
     cells = list(expand_grid(table))
     plain = {}                # (row, col) -> text of non-link, non-colored cells
+    desc = {}                 # (row, col) -> text of any non-colored cell (the title left of a bare link)
     for ri, ci, span, td in cells:
         t = clean_text(td.get_text(" ", strip=True))
         if t and not td.find("a") and not bg(td):
             plain[(ri, ci)] = t
+        if t and not bg(td) and not re.match(r"https?://", t):   # description cells may carry their own links
+            desc[(ri, ci)] = clean_text(t.replace("🏴‍☠️", "").replace("🏴", "")).strip(" /")
 
     entries, tips = [], []
     ctx = []                  # (row, section, sub) of main-column links, for spatial tip matching
@@ -513,12 +516,13 @@ def parse_sheet(col_i, html):
             raw = td.get_text(" ", strip=True)
             cellfire = " 🔥" if FIRE.search(raw) else ""
             cellpir = 1 if "🏴" in raw else 0
+            tut_col = col_i == 4 and ci == 4    # TUTORIALS: sub-category | description | link(s)
             if len(anchors) == 1:
                 a = anchors[0]
                 atext = clean_text(a.get_text(" ", strip=True))
                 note = ""
                 if re.match(r"https?://", text):   # raw-URL cell: title sits to the left
-                    left = plain.get((ri, ci - 1))
+                    left = (desc if tut_col else plain).get((ri, ci - 1))
                     left2 = plain.get((ri, ci - 2))
                     if left:
                         name = left
@@ -536,9 +540,20 @@ def parse_sheet(col_i, html):
                             name, note = f"{note} {name}", ""
                 entries.append((sec, sub, name + cellfire, a["href"].strip(), note, cellpir, [], ri))
             else:
+                left = desc.get((ri, ci - 1)) if tut_col and not cell_prefix(td) else None   # "Reddit: 1 / 2" names itself
+                left2 = plain.get((ri, ci - 2))
+                bare = all(re.match(r"https?://", t) or VARIANT_RE.fullmatch(t) or not t
+                           for t in (clean_text(a.get_text(" ", strip=True)) for a in anchors))
+                if left and bare:   # "url / url" or "1 / 2 / 3" next to its description: one item, extra links
+                    urls = [a["href"].strip() for a in anchors]
+                    entries.append((sec, left2 or sub, left + cellfire, urls[0], "", cellpir,
+                                    [[str(n + 2), u] for n, u in enumerate(urls[1:])], ri))
+                    continue
                 mains, mnote = split_multilink(td, anchors, text)
                 for name, url, alts in mains:
-                    entries.append((sec, sub, name + cellfire, url, mnote if len(mains) == 1 else "", cellpir, alts, ri))
+                    if left and name == domain(url):   # a bare URL among named links takes the row's description
+                        name = left
+                    entries.append((sec, left2 or sub if left else sub, name + cellfire, url, mnote if len(mains) == 1 else "", cellpir, alts, ri))
         elif is_bold(td):
             for c in cols:
                 col_sub[c] = clean_text(text).rstrip(":").strip()
