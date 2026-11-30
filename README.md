@@ -57,7 +57,14 @@ The masthead can show total visits and visits today via [GoatCounter](https://ww
 2. If you chose a different code, change `goatcounter` in `config.json`.
 3. Push and rebuild. Counters start from zero on setup day.
 
-The counter deliberately doesn't run on localhost or in preview sandboxes, so testing doesn't inflate your numbers. A literal "people online right now" counter isn't possible on a static host without adding a realtime backend — visits-today is the honest static-site equivalent.
+The counter deliberately doesn't run on localhost or in preview sandboxes, so testing doesn't inflate your numbers. A **"N watching now"** pill (in the stats row) counts open tabs: each tab stamps `/presence/<id>` with the server time every 30 s, and tabs seen in the last 75 s count. It stays hidden until the database rules allow it — add this inside `"rules"`:
+
+```json
+"presence": {
+  ".read": true,
+  "$id": { ".write": true, ".validate": "$id.length <= 12 && newData.val() === now" }
+}
+```
 
 ## Google sign-in & favorites
 

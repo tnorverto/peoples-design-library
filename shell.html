@@ -65,6 +65,8 @@ h1{margin:0;font:800 clamp(40px,6.4vw,92px)/.86 var(--head);letter-spacing:-.045
 h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:inline-block;transform:rotate(-6deg) translateY(-.15em);margin:0 .08em}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .stats span{font:700 12.5px var(--head);border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--c)}
+.stats .live{display:inline-flex;align-items:center;gap:7px;background:var(--cream)} .stats .live i{width:9px;height:9px;border-radius:50%;background:var(--green);border:1.5px solid var(--line);animation:livepulse 1.6s ease-in-out infinite}
+@keyframes livepulse{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){ .stats .live i{animation:none} }
 .coffee{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font:700 12.5px var(--head);text-decoration:none;color:var(--dk);border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--mustard)}
 .coffee:hover{transform:translateY(-1px)}
 /* hero drawing: coffee pours in from the top edge into a cup held up by a hand rising out of the page.
@@ -234,7 +236,7 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 .vbar button{height:30px;min-width:34px;border:2px solid var(--line);border-radius:999px;background:var(--cream);font:800 13px var(--head);box-shadow:0 2px 0 var(--shc)}
 .vbar button.on.up{background:var(--green);color:var(--cream)} .vbar button.on.dn{background:var(--tomato);color:var(--cream)}
 .vbar b{font:800 16px var(--head);min-width:22px;text-align:center}
-.vbar .disc{margin-left:auto;padding:0 12px}
+.vbar .disc{margin-left:auto;padding:0 12px;white-space:nowrap;flex-shrink:0}
 .drawer-pane .vbar .disc{display:none}
 body.dp-on .pv{display:none}
 /* link drawer */
@@ -787,7 +789,25 @@ var nPicks = I.filter(function(it){return it[6]&1}).length;
 $('burst').innerHTML = burst('#3446C9',16)+'<span><span>'+I.length.toLocaleString()+'<br>links!<small>FREE</small></span></span>';
 var COFFEE = L.support && /^https:\/\//.test(L.support.url || '') ? L.support.url : 'https://buymeacoffee.com/freedesigntools';
 $('stats').innerHTML = [['var(--cream)',C.length+' collections'],['var(--cream)',S.length+' sections'],['var(--mint)',nPicks+' librarian picks']]
-  .map(function(a){return '<span style="--c:'+a[0]+'">'+a[1]+'</span>'}).join('') + '<a class="coffee" href="'+esc(COFFEE)+'" target="_blank" rel="noopener">☕ Buy me a coffee'+(L.support&&L.support.count?' · '+L.support.count+' supporters':'')+'</a>';
+  .map(function(a){return '<span style="--c:'+a[0]+'">'+a[1]+'</span>'}).join('') + '<a class="coffee" href="'+esc(COFFEE)+'" target="_blank" rel="noopener">☕ Buy me a coffee'+(L.support&&L.support.count?' · '+L.support.count+' supporters':'')+'</a><span class="live" id="live" hidden></span>';
+// "watching now": each open tab stamps /presence/<id> with the server time every 30 s; the counter shows tabs seen in the last 75 s.
+// Stays hidden if the database rules don't allow /presence. Old stamps (over 10 min) are swept by whoever reads them.
+(function(){ if (!DB || /^(localhost|127\.)/.test(location.hostname) && !/live=1/.test(location.search)) return;
+  var id = sessionStorage.getItem('pdl-rid') || Math.random().toString(36).slice(2, 12), url = DB + '/presence/' + id + '.json', skew = 0, t;
+  sessionStorage.setItem('pdl-rid', id);
+  function show(n){ var el = $('live'); el.hidden = false; el.innerHTML = '<i></i>' + n + ' watching now'; }
+  function tick(){ if (document.hidden) return;
+    fetch(url, {method:'PUT', body:'{".sv":"timestamp"}'}).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(ts){ skew = ts - Date.now(); return fetch(DB + '/presence.json'); }).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(all){ var now = Date.now() + skew, n = 0, old = {}, k;
+        for (k in all) { if (now - all[k] < 75000) n++; else if (now - all[k] > 600000) old[k] = null; }
+        show(Math.max(1, n));
+        if (Object.keys(old).length) fetch(DB + '/presence.json', {method:'PATCH', body:JSON.stringify(old)}); })
+      .catch(function(){ clearInterval(t); }); }
+  tick(); t = setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', tick);
+  addEventListener('pagehide', function(){ fetch(url, {method:'DELETE', keepalive:true}); });
+})();
 $('cupArt').href = COFFEE;
 // the coffee stream: a ribbon whose two edges ripple out of step (more liquid); it repeats every 72 units so the
 // hover animation can slide it down seamlessly. Image space 512x768; the cup rim sits at y≈285.
