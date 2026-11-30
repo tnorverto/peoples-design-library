@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           mask:radial-gradient(circle 7px at 0 50%,transparent 6.5px,#000 7px) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,transparent 6.5px,#000 7px) right/51% 100% no-repeat}
 .ticket i{display:block;font:800 11px var(--head);letter-spacing:.14em;font-style:normal}
 .ticket b{font:400 24px/1 var(--script)}
-.burst{position:absolute;right:8%;top:30px;width:150px;height:150px;transform:rotate(-10deg)}
+.burst{position:absolute;right:calc(7% + 190px);top:26px;width:150px;height:150px;transform:rotate(-10deg)}
 .burst span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#FBF3E4;font:400 24px/1 var(--script)}
 .burst span small{display:block;font:800 11px var(--head);letter-spacing:.1em;margin-top:4px;font-family:var(--head)}
 
@@ -72,7 +72,7 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 .hero-art{position:absolute;left:0;right:0;top:0;bottom:-15px;pointer-events:none;z-index:1;
   -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x;
           mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x}
-.cupart{position:absolute;right:calc(8% + 175px);top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
+.cupart{position:absolute;right:7%;top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
 .cupart img,.cupart .pour{height:100%;width:auto;display:block}
 /* the coffee stream is drawn live: a wavy ribbon from the top edge to the cup rim (image space 512x768) */
 .cupart .pour{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
@@ -89,9 +89,9 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
 @keyframes bob{0%,100%{transform:rotate(-7deg)}40%{transform:rotate(-2deg) translateY(-5px)}70%{transform:rotate(-9deg) translateY(1px)}}
 .cupart:hover .cup-tag{animation:bob .7s ease-in-out}
 @media (prefers-reduced-motion:reduce){ .cupart:hover .pour .liq,.cupart:hover .splash i,.cupart:hover .cup-tag{animation:none} }
-@media (max-width:1300px){ .burst{right:2%;width:124px;height:124px} .cupart{right:calc(2% + 112px)} }
-@media (max-width:1100px){ .cupart{right:calc(2% + 96px);--cupTop:46%} .cupart img,.cupart .pour{height:86%;position:absolute;top:auto;left:auto;bottom:0;right:0} .cupart{width:154px} }
-.cup-tag{position:absolute;left:calc(100% - 22px);top:70%;z-index:2;transform:rotate(-7deg);white-space:nowrap;background:var(--mustard);border:2.5px solid #1F1A17;border-radius:999px;padding:5px 14px 6px;box-shadow:0 4px 0 #1F1A17;text-align:center}
+@media (max-width:1300px){ .burst{right:calc(3% + 168px);width:124px;height:124px} .cupart{right:3%} }
+@media (max-width:1100px){ .burst{right:calc(2% + 150px);width:108px;height:108px} .cupart{right:2%;--cupTop:46%} .cupart img,.cupart .pour{height:86%;position:absolute;top:auto;left:auto;bottom:0;right:0} .cupart{width:154px} }
+.cup-tag{position:absolute;right:calc(100% - 26px);top:70%;z-index:2;transform:rotate(-7deg);white-space:nowrap;background:var(--mustard);border:2.5px solid #1F1A17;border-radius:999px;padding:5px 14px 6px;box-shadow:0 4px 0 #1F1A17;text-align:center}
 .cup-tag b{display:block;font:400 20px/1 var(--script)}
 .cup-tag small{display:block;font:800 10px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
 @media (prefers-reduced-motion:reduce){ .cupart img{transition:none} }
