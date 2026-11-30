@@ -73,23 +73,24 @@ h1 em{font:400 .62em var(--script);letter-spacing:0;color:var(--tomato);display:
   -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x;
           mask:linear-gradient(#000,#000) top left/100% calc(100% - 16px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 0h48v2c-12 0-12 14-24 14S12 2 0 2z'/%3E%3C/svg%3E") bottom left/48px 16px repeat-x}
 .cupart{position:absolute;right:calc(8% + 175px);top:0;bottom:0;pointer-events:auto;display:block;text-decoration:none;color:var(--dk)}
-.cupart img{height:100%;width:auto;display:block;transform-origin:50% 75%}
-/* hover: a little "cheers" wobble while drops of coffee splash up out of the cup and fall back */
-@keyframes cheers{0%{transform:none}25%{transform:rotate(-7deg) translateY(-6px)}50%{transform:rotate(4deg) translateY(-3px)}75%{transform:rotate(-2deg) translateY(-1px)}100%{transform:none}}
-.cupart:hover img{animation:cheers .7s cubic-bezier(.3,1.4,.5,1)}
+.cupart img,.cupart .pour{height:100%;width:auto;display:block}
+/* the coffee stream is drawn live: a wavy ribbon from the top edge to the cup rim (image space 512x768) */
+.cupart .pour{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+.cupart .pour .liq{fill:#1F1A17}
+/* hover: the coffee pours — the waves run down the stream — and two drops splash out at the sides */
+@keyframes pourdown{to{transform:translateY(96px)}}
+.cupart:hover .pour .liq{animation:pourdown .55s linear infinite}
 .cupart .splash{position:absolute;left:50%;top:var(--cupTop,37%);width:0;height:0;pointer-events:none}
 .cupart .splash i{position:absolute;width:9px;height:12px;margin:-6px 0 0 -4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#1F1A17;opacity:0}
-@keyframes splash{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}60%{opacity:1;transform:translate(var(--dx),-36px) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx) * 1.4),4px) scale(.7)}}
-.cupart:hover .splash i{animation:splash .8s cubic-bezier(.2,.7,.3,1) both}
+@keyframes splash{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}55%{opacity:1;transform:translate(var(--dx),-30px) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx) * 1.5),6px) scale(.7)}}
+.cupart:hover .splash i{animation:splash .9s cubic-bezier(.2,.7,.3,1) infinite}
 .cupart .splash i:nth-child(1){--dx:-30px}
-.cupart .splash i:nth-child(2){--dx:-10px;animation-delay:.08s}
-.cupart .splash i:nth-child(3){--dx:12px;animation-delay:.04s}
-.cupart .splash i:nth-child(4){--dx:32px;animation-delay:.12s}
+.cupart .splash i:nth-child(2){--dx:30px;animation-delay:.45s}
 @keyframes bob{0%,100%{transform:rotate(-7deg)}40%{transform:rotate(-2deg) translateY(-5px)}70%{transform:rotate(-9deg) translateY(1px)}}
 .cupart:hover .cup-tag{animation:bob .7s ease-in-out}
-@media (prefers-reduced-motion:reduce){ .cupart:hover img,.cupart:hover .splash i,.cupart:hover .cup-tag{animation:none} }
+@media (prefers-reduced-motion:reduce){ .cupart:hover .pour .liq,.cupart:hover .splash i,.cupart:hover .cup-tag{animation:none} }
 @media (max-width:1300px){ .burst{right:2%;width:124px;height:124px} .cupart{right:calc(2% + 112px)} }
-@media (max-width:1100px){ .cupart{right:calc(2% + 96px);--cupTop:46%} .cupart img{height:86%;margin-top:auto;position:absolute;bottom:0;right:0} .cupart{width:154px} }
+@media (max-width:1100px){ .cupart{right:calc(2% + 96px);--cupTop:46%} .cupart img,.cupart .pour{height:86%;position:absolute;top:auto;left:auto;bottom:0;right:0} .cupart{width:154px} }
 .cup-tag{position:absolute;left:calc(100% - 22px);top:70%;z-index:2;transform:rotate(-7deg);white-space:nowrap;background:var(--mustard);border:2.5px solid #1F1A17;border-radius:999px;padding:5px 14px 6px;box-shadow:0 4px 0 #1F1A17;text-align:center}
 .cup-tag b{display:block;font:400 20px/1 var(--script)}
 .cup-tag small{display:block;font:800 10px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
@@ -433,6 +434,9 @@ button.tip:hover{transform:rotate(0) translateY(-2px)}
 .radio .ctl .big{font-size:16px;letter-spacing:-1px}
 .radio .ctl #rShuf{opacity:.55}
 .radio .ctl #rShuf.on{opacity:1;background:var(--mint)}
+.radio .stall{margin-top:8px;font:600 12px var(--sans);background:rgba(251,243,228,.14);border-radius:8px;padding:6px 8px}
+.radio .stall a{color:var(--mustard);font-weight:800}
+.radio .stall[hidden]{display:none}
 .radio .rx{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px}
 .radio .rx .fv{display:inline;color:#FBF3E4;font-size:15px}
 .radio .rx .vt{color:#FBF3E4}
@@ -486,7 +490,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
   <div class="burst" id="burst"></div>
   <div class="hero-art"><a class="cupart" id="cupArt" href="#" target="_blank" rel="noopener" aria-label="Buy me a coffee">
     <span class="cup-tag"><b>Buy me a coffee</b><small id="cupN"></small></span>
-    <img src="assets/coffee-hand.png" alt="" width="512" height="768" decoding="async"><span class="splash" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a></div>
+    <img src="assets/coffee-hand.png" alt="" width="512" height="768" decoding="async"><svg class="pour" viewBox="0 0 512 768" aria-hidden="true"><defs><clipPath id="pourClip"><rect x="0" y="-420" width="512" height="711"/></clipPath></defs><g clip-path="url(#pourClip)"><path class="liq" id="pourPath"/></g></svg><span class="splash" aria-hidden="true"><i></i><i></i></span></a></div>
 </header>
 
 <section class="brand">
@@ -504,6 +508,7 @@ try{ var t = localStorage.getItem('pdl-theme') || (matchMedia('(prefers-color-sc
       <div class="seek" id="rSeek" title="Seek"><div class="el" id="rEl"></div></div><div class="time" id="rTime"></div>
       <div class="ctl"><button id="rPrev" title="Previous">⏮</button><button id="rPlay" class="big" title="Play / pause" aria-label="Play / pause">▶</button><button id="rNext" title="Next">⏭</button>
         <button id="rShuf" class="on" title="Shuffle on — next is a random song from the library" aria-pressed="true">⤮</button><a id="rYT" href="#" target="_blank" rel="noopener" title="Open on YouTube">↗</a></div>
+      <div class="stall" id="rStall" hidden>Not starting? <a id="rStallYT" href="#" target="_blank" rel="noopener">↗ Play it on YouTube</a> · <a href="#" id="rStallSkip">⏭ Skip</a></div>
       <div class="rx" id="rX"></div>
     </div>
     <div class="rq" id="rQ"></div>
@@ -787,7 +792,13 @@ $('burst').innerHTML = burst('#3446C9',16)+'<span><span>'+I.length.toLocaleStrin
 var COFFEE = L.support && /^https:\/\//.test(L.support.url || '') ? L.support.url : 'https://buymeacoffee.com/freedesigntools';
 $('stats').innerHTML = [['var(--cream)',C.length+' collections'],['var(--cream)',S.length+' sections'],['var(--mint)',nPicks+' librarian picks']]
   .map(function(a){return '<span style="--c:'+a[0]+'">'+a[1]+'</span>'}).join('') + '<a class="coffee" href="'+esc(COFFEE)+'" target="_blank" rel="noopener">☕ Buy me a coffee'+(L.support&&L.support.count?' · '+L.support.count+' supporters':'')+'</a>';
-$('cupArt').href = COFFEE; $('cupN').textContent = L.support && L.support.count ? L.support.count + ' supporters' : 'keeps it free';
+$('cupArt').href = COFFEE;
+// the coffee stream: a ribbon whose two edges ripple out of step (more liquid); it repeats every 72 units so the
+// hover animation can slide it down seamlessly. Image space 512x768; the cup rim sits at y≈285.
+(function(){ var A = 7, P = 96, l = [], r = [], y;
+  for (y = -520; y <= 300; y += 4) l.push((234 + A * Math.sin(2 * Math.PI * y / P)).toFixed(1) + ',' + y);
+  for (y = 300; y >= -520; y -= 4) r.push((276 + A * Math.sin(2 * Math.PI * (y + 10) / P)).toFixed(1) + ',' + y);   // edges nearly in step: a smooth wavy pour
+  $('pourPath').setAttribute('d', 'M' + l.join(' L') + ' L' + r.join(' L') + 'Z'); })(); $('cupN').textContent = L.support && L.support.count ? L.support.count + ' supporters' : 'keeps it free';
 
 var th = '<button class="tab" role="tab" data-c="-1" style="--c:var(--ink);--on:var(--cream)">Home</button>';
 C.forEach(function(c,i){ th += '<button class="tab" role="tab" data-c="'+i+'" style="'+cv(i)+'">'+esc(c.name)+'<span class="n">'+cc[i].toLocaleString()+'</span></button>'; });
@@ -1289,7 +1300,7 @@ function ytList(u){ var m = u && u.match(/[?&]list=([\w-]{10,})/); return m && !
 var pool = []; I.forEach(function(it,i){ if (it[1]===MUSIC_SEC && ytId(it[4]) && !(it[6] & 32)) pool.push(i); });   // flag 32 = owner blocks playback on other sites
 $('rGenre').textContent = pool.length + ' tracks from the Music collection';
 var yt, ytReady = false, pending = null, hist = [], hp = -1, curIdx = -1, playCount = {}, shufOn = true,
-    plActive = false, pendingListVid = null, pendingListAdvance = false, badLists = {}, cueTimer = null, errStreak = 0, lastDir = 1, radio = $('radio');
+    plActive = false, pendingListVid = null, pendingListAdvance = false, badLists = {}, cueTimer = null, errStreak = 0, lastDir = 1, stallT = null, radio = $('radio');
 function loadYT(){ if ($('ytapi')) return; var s=document.createElement('script'); s.id='ytapi'; s.src='https://www.youtube.com/iframe_api'; document.body.appendChild(s); }
 function watchCue(lid){   // blocked playlists often fail silently: fall back to the single video
   clearTimeout(cueTimer);
@@ -1307,7 +1318,7 @@ window.onYouTubeIframeAPIReady = function(){
           yt.playVideoAt(adv ? (ix + 1) % pl.length : ix); return;
         }
         if (e.data === YT.PlayerState.ENDED) nextTrack();
-        if (e.data === YT.PlayerState.PLAYING){ errStreak = 0; songTitle(); }
+        if (e.data === YT.PlayerState.PLAYING){ errStreak = 0; songTitle(); clearTimeout(stallT); $('rStall').hidden = true; }
         var on = e.data === YT.PlayerState.PLAYING;
         $('rPlay').textContent = on ? '❚❚' : '▶'; $('mNowBtn').textContent = on ? '❚❚' : '▶'; radio.classList.toggle('spin', on);
       },
@@ -1328,6 +1339,9 @@ function playIndex(i){
   curIdx = i; radio.classList.add('on');
   $('rSong').textContent = it[3]; $('rGenre').textContent = (it[2] || 'Music') + (genrePool ? ' · playlist ⤮' : '') + ' ›'; $('rYT').href = it[4];
   $('mNowT').textContent = '♪ ' + it[3]; $('mNow').classList.add('on'); $('rEl').style.width = '0'; $('rTime').textContent = '';
+  // safety net: YouTube sometimes never starts a track here (e.g. a pre-roll ad on a claimed re-upload stalls the embed)
+  clearTimeout(stallT); $('rStall').hidden = true; $('rStallYT').href = it[4];
+  stallT = setTimeout(function(){ if (curIdx === i && (!yt || !yt.getPlayerState || yt.getPlayerState() !== 1)) $('rStall').hidden = false; }, 8000);
   syncRadioExtras();
   [].forEach.call(document.querySelectorAll('.row.playing'), function(r){ r.classList.remove('playing'); });
   [].forEach.call(document.querySelectorAll('.row[data-i="'+i+'"]'), function(r){ r.classList.add('playing'); });
@@ -1391,7 +1405,7 @@ function nextTrack(){ lastDir = 1;
 }
 function prevTrack(){ lastDir = -1; if (plActive && yt && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; } if (hp > 0){ hp--; playIndex(hist[hp]); renderQueue(); } }
 function toggle(){ if (curIdx < 0){ shuffleNext(); return; } if (!yt || !yt.getPlayerState) return; yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); }
-$('rNext').onclick = $('mNext').onclick = nextTrack; $('rPrev').onclick = $('mPrev').onclick = prevTrack; $('rPlay').onclick = $('mNowBtn').onclick = toggle;
+$('rNext').onclick = $('mNext').onclick = nextTrack; $('rStallSkip').onclick = function(e){ e.preventDefault(); nextTrack(); }; $('rPrev').onclick = $('mPrev').onclick = prevTrack; $('rPlay').onclick = $('mNowBtn').onclick = toggle;
 $('rShuf').onclick = function(){ shufOn = !shufOn; this.classList.toggle('on', shufOn); this.setAttribute('aria-pressed', shufOn);
   this.title = shufOn ? 'Shuffle on — next is a random song from the library' : 'Shuffle off — next continues this song’s YouTube playlist'; };
 // ▶ on Music rows plays that track here
