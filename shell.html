@@ -281,7 +281,8 @@ mark{background:var(--mustard);color:inherit;padding:0 2px;border-radius:3px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
 .card{display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .12s,box-shadow .12s}
 .card .cl{text-decoration:none;display:flex;flex-direction:column;flex:1}
-.card .vbar{margin:0;padding:0 14px 14px}
+.card .vbar{margin:0;padding:0 14px 14px;container-type:inline-size}
+@container (max-width:240px){ .vbar .disc .dl{display:none} .vbar .disc{padding:0 10px} }   /* narrow cards: the speech bubble alone */
 .card:hover{transform:translate(-2px,-3px) rotate(-.4deg);box-shadow:6px 7px 0 var(--shc)}
 .card .shot{aspect-ratio:16/10;background:var(--cream-2);border-bottom:var(--bw) solid var(--line);overflow:hidden}
 .card .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
@@ -642,7 +643,7 @@ function ncom(i){ var l = postsByUrl[I[i][4]]; return l ? l.length : 0; }
 function cm(i){ if (!DB) return ''; var n = ncom(i); return '<button class="cm'+(n?' has':'')+'" data-i="'+i+'" title="Discuss this link">💬'+(n?' '+n:'')+'</button>'; }
 function vbar(i){ var n = vcount(i), m = myVotes[VID[i]] || 0, c = ncom(i);
   return '<div class="vbar" data-i="'+i+'">'+(VOTES_DB?'<button class="up'+(m===1?' on':'')+'" title="Useful">▲</button><b>'+n+'</b><button class="dn'+(m===-1?' on':'')+'" title="Not useful">▼</button>':'')+
-    fv(i)+(DB?'<button class="disc cm-open" data-i="'+i+'">💬 '+(c||'Discuss')+'</button>':'')+'</div>'; }
+    fv(i)+(DB?'<button class="disc cm-open" data-i="'+i+'" title="Discuss">💬 '+(c||'<span class="dl">Discuss</span>')+'</button>':'')+'</div>'; }
 // redraw every vote / favourite control of one link in place (rows, cards, drawer, radio)
 function refreshItem(i){
   [].forEach.call(document.querySelectorAll('.vt[data-i="'+i+'"]'), function(el){ el.outerHTML = vt(i); });
