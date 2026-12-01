@@ -147,6 +147,10 @@ def clean_text(t):
     return WS.sub(" ", PIRATE.sub("", t)).strip()
 
 
+# bold lines that are notes, not headings: piracy warnings, the AI token legend, "ViewPort ❌ / Render ✔️" tips
+NOT_HEADING = re.compile(r"^Pirated downloads|🪙|❌|✔️")
+
+
 def clean_section(s):
     s = SECTION_RENAME.get(s, s)
     s = WS.sub(" ", FIRE.sub("", s)).strip().rstrip(":").strip()   # keep the pirate flag visible
@@ -555,6 +559,10 @@ def parse_sheet(col_i, html):
                         name = left
                     entries.append((sec, left2 or sub if left else sub, name + cellfire, url, mnote if len(mains) == 1 else "", cellpir, alts, ri))
         elif is_bold(td):
+            if td.find("a", href=re.compile(r"^#")) and not has_border_bottom(td):
+                continue                       # bold "see also" jump to another part of the sheet (real headings are underlined)
+            if NOT_HEADING.search(text):
+                continue                       # warnings, legends and one-line tips written in bold
             for c in cols:
                 col_sub[c] = clean_text(text).rstrip(":").strip()
 
