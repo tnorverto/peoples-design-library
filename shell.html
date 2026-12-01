@@ -1432,16 +1432,17 @@ function shuffleNext(){
   playTrack(nx);
 }
 function nextTrack(){ lastDir = 1;
-  if (plActive && yt && yt.getPlaylist){ var pl = yt.getPlaylist() || [], ix = yt.getPlaylistIndex ? yt.getPlaylistIndex() : -1;
+  if (!shufOn && plActive && yt && yt.getPlaylist){ var pl = yt.getPlaylist() || [], ix = yt.getPlaylistIndex ? yt.getPlaylistIndex() : -1;
     if (pl.length && ix > -1 && ix < pl.length - 1){ yt.nextVideo(); return; } }
   if (hp < hist.length - 1){ hp++; playIndex(hist[hp]); renderQueue(); return; }
   shuffleNext();
 }
-function prevTrack(){ lastDir = -1; if (plActive && yt && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; } if (hp > 0){ hp--; playIndex(hist[hp]); renderQueue(); } }
+function prevTrack(){ lastDir = -1; if (!shufOn && plActive && yt && yt.getPlaylistIndex && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; } if (hp > 0){ hp--; playIndex(hist[hp]); renderQueue(); } }
 function toggle(){ if (curIdx < 0){ shuffleNext(); return; } if (!yt || !yt.getPlayerState) return; yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); }
 $('rNext').onclick = $('mNext').onclick = nextTrack; $('rStallSkip').onclick = function(e){ e.preventDefault(); nextTrack(); }; $('rPrev').onclick = $('mPrev').onclick = prevTrack; $('rPlay').onclick = $('mNowBtn').onclick = toggle;
 $('rShuf').onclick = function(){ shufOn = !shufOn; this.classList.toggle('on', shufOn); this.setAttribute('aria-pressed', shufOn);
-  this.title = shufOn ? 'Shuffle on — next is a random song from the library' : 'Shuffle off — next continues this song’s YouTube playlist'; };
+  this.title = shufOn ? 'Shuffle on — next is a random song from the library' : 'Shuffle off — next continues this song’s YouTube playlist';
+  if (shufOn){ hist = hist.slice(0, hp + 1); fillQueue(); } };   // back on: drop the playlist path, next is random again
 // ▶ on Music rows plays that track here
 $('main').addEventListener('click', function(e){ var b = e.target.closest('.playb:not(.ext)'); if (b){ e.preventDefault(); playTrack(+b.dataset.i); } });
 // seek bar
