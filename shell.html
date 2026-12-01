@@ -415,6 +415,12 @@ button.tip:hover{transform:rotate(0) translateY(-2px)}
 .drawer-pane .marks{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .dalts{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;font:700 12px var(--head)}
 .dalts a{border:2px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none;background:var(--paper)}
+.dlinks{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.dlinks .open{display:flex;align-items:center;gap:10px;min-width:0}
+.dlinks .open b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--mustard);font-size:12px;flex-shrink:0}
+.dlinks .open span{overflow:hidden;text-overflow:ellipsis}
+.dlinks .open small{font-weight:600;opacity:.65;white-space:nowrap}
+.dlinks .open i{margin-left:auto;font-style:normal}
 .dtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .dtools button{border:0;background:none;padding:0;font:600 12.5px var(--sans);color:var(--ink-3);text-decoration:underline}
 .dtools button.on{color:var(--tomato)}
@@ -856,6 +862,12 @@ function marks(it){ var m='';
   if (isPirate(it)) m+='<span title="Pirate site — use an adblocker">🏴‍☠️</span>';
   return m; }
 // multi-link entries ("Github / 2 / 3" in the sheet): extra links as small numbered pills
+// a title with several links opens the side panel, which lists them all side by side
+function multi(i){ var a = I[i][8]; return a && a.length ? ' cm-open" data-i="'+i : ''; }
+function linkList(it){ var all = [[it[3], it[4]]].concat(it[8]);
+  return '<div class="dlinks">'+all.map(function(x, k){ var d = domOf(x[1]), l = k && x[0] && !/^\d+$/.test(x[0]) ? x[0] : d;
+    return '<a class="open" href="'+esc(x[1])+'" target="_blank" rel="noopener"><b>'+(k+1)+'</b><span>'+esc(l)+'</span>'+(l !== d ? '<small>'+esc(d)+'</small>' : '')+'<i>↗</i></a>'; }).join('')+'</div>'; }
+function domOf(u){ try { return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return 'link'; } }
 function alts(it, i){ var a = it[8]; if (!Array.isArray(a) || !a.length) return '';
   if (a.length > 2) return '<span class="alts"><button class="altn cm-open" data-i="'+i+'" title="See all '+(a.length+1)+' links">+'+a.length+' links</button></span>';   // many links: one pill that opens the panel listing them all
   return '<span class="alts">'+a.map(function(x, k){ return '<a href="'+esc(x[1])+'" target="_blank" rel="noopener" title="'+esc(x[0]||('Link '+(k+2)))+'">'+(k+2)+'</a>'; }).join('')+'</span>'; }
@@ -865,7 +877,7 @@ function thumURL(u){ return 'https://image.thum.io/get/width/680/crop/850/noanim
 function shotImg(i, lazy){ return '<img'+(lazy?' loading="lazy"':'')+' alt="" data-vid="'+VID[i]+'" src="'+shotURL(I[i][4])+'" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\''+thumURL(I[i][4]).replace(/'/g,'%27')+'\'}">'; }
 var BURST_PICK = burst('#3446C9',12,49,38);
 function card(i, sub, words){ var it = I[i];
-  return '<div class="card card-ui" data-i="'+i+'" style="'+cv(it[0])+'"><a class="cl" href="'+esc(it[4])+'" target="_blank" rel="noopener">'+
+  return '<div class="card card-ui" data-i="'+i+'" style="'+cv(it[0])+'"><a class="cl'+multi(i)+'" href="'+esc(it[4])+'" target="_blank" rel="noopener">'+
     '<div class="shot">'+shotImg(i, true)+'</div><span class="dom">'+esc(it[5]||'link')+'</span>'+(it[6]&1?'<span class="stamp">'+BURST_PICK+'<span>Pick!</span></span>':'')+
     '<div class="bd"><div class="call">'+esc(sub)+'</div><div class="ttl2">'+hl(it[3],words)+'</div><div class="desc">'+(it[7]?hl(it[7],words):'')+'</div></div></a>'+
     (it[8]&&it[8].length?'<div class="card-alts">More links '+alts(it, i)+'</div>':'')+vbar(i)+'</div>'; }
@@ -959,7 +971,7 @@ function secHTML(si, s, words, filtering, cross){
       if (!filtering && pick==null) L.tips.forEach(function(t, ti){ if (t.s===si) h += '<button class="tip" data-t="'+ti+'"><b>Tip!</b><strong>'+esc(t.t)+'</strong> — '+esc((t.b||[]).slice(0,2).join(' ')).slice(0,160)+'… <u>Read more</u></button>'; });
       keys.forEach(function(k){
         var rows = s.subs[k].map(function(idx){ var it=I[idx];
-          return '<div class="row" data-i="'+idx+'"><a class="lnk" href="'+esc(it[4])+'" target="_blank" rel="noopener">'+favi(it[5])+'<span class="t">'+hl(it[3],words)+'</span>'+marks(it)+(it[7]?'<span class="nt">'+hl(it[7],words)+'</span>':'')+'</a>'+alts(it, idx)+(it[1]===MUSIC_SEC && ytId(it[4]) ? (it[6] & 32 ? '<a class="playb ext" href="'+esc(it[4])+'" target="_blank" rel="noopener" title="Its owner only allows playing it on YouTube">↗</a>' : '<button class="playb" data-i="'+idx+'" title="Play on PDL Radio">▶</button>') : '')+cm(idx)+fv(idx)+vt(idx)+'</div>';
+          return '<div class="row" data-i="'+idx+'"><a class="lnk'+multi(idx)+'" href="'+esc(it[4])+'" target="_blank" rel="noopener">'+favi(it[5])+'<span class="t">'+hl(it[3],words)+'</span>'+marks(it)+(it[7]?'<span class="nt">'+hl(it[7],words)+'</span>':'')+'</a>'+alts(it, idx)+(it[1]===MUSIC_SEC && ytId(it[4]) ? (it[6] & 32 ? '<a class="playb ext" href="'+esc(it[4])+'" target="_blank" rel="noopener" title="Its owner only allows playing it on YouTube">↗</a>' : '<button class="playb" data-i="'+idx+'" title="Play on PDL Radio">▶</button>') : '')+cm(idx)+fv(idx)+vt(idx)+'</div>';
         });
         // a header is glued to its first link so it can never be stranded at the bottom of a column
         var gp = si === MUSIC_SEC && k ? '<button class="gplay" data-g="'+esc(k)+'" title="Play this genre on PDL Radio">▶</button>' : '';   // genre playlist
@@ -1161,8 +1173,7 @@ function openDrawer(i, keep){
   dp.innerHTML = '<div class="shot">'+shotImg(i)+'<button class="x" title="Close">✕</button></div><div class="body">'+
     '<div class="call">'+esc(C[it[0]].name)+' › '+esc(nice(S[it[1]].n))+(it[2]?' › '+esc(it[2]):'')+'</div><h3>'+esc(it[3])+'</h3><div class="desc">'+esc(it[7]||'')+'</div>'+
     '<div class="marks">'+marks(it)+'</div>'+
-    '<a class="open go" href="'+esc(it[4])+'" target="_blank" rel="noopener">Visit '+esc(it[5]||'site')+' ↗</a>'+
-    (it[8]&&it[8].length?'<div class="dalts">More links: '+it[8].map(function(x, k){ return '<a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0]||('Link '+(k+2)))+' ↗</a>'; }).join('')+'</div>':'')+
+    (it[8]&&it[8].length ? linkList(it) : '<a class="open go" href="'+esc(it[4])+'" target="_blank" rel="noopener">Visit '+esc(it[5]||'site')+' ↗</a>')+
     vbar(i)+
     '<div class="dtools">'+(VOTES_DB ? '<button data-d-act="flag" class="'+(myFlags[VID[i]]?'on':'')+'">'+(myFlags[VID[i]]?'⚑ Reported — thank you (undo)':'⚑ Report broken link')+'</button>' : '')+
       (isAdmin() ? '<button data-d-act="cover">🖼 '+(coverBy[VID[i]]?'Change':'Set')+' cover</button><button data-d-act="cover-url">Paste cover URL</button>'+(coverBy[VID[i]]?'<button data-d-act="cover-del">Remove cover</button>':'') : '')+'</div>'+
